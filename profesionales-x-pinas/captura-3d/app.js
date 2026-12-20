@@ -30,7 +30,8 @@ const PASADAS = [
   {id:'ci', t:'Fachadas completas de la izquierda', i:'Desde la vereda derecha, apunta a la acera de enfrente, un poco hacia arriba.', py:61, a:-90, l:46, m:90, up:1},
   {id:'po', t:'Portales y corredores', i:'Recorre por dentro los portales. Apunta a los lados y un poco hacia arriba.', py:71, a:0, m:60},
   {id:'tx', t:'Materiales y texturas', i:'Acércate a 1 metro y recorre de frente cada material: pisos, paredes, cerámica, madera, metal, barandas, puertas, ventanas y letreros.', py:61, a:90, l:9, m:80, tex:1},
-  {id:'mo', t:'Monumento y esquinas', i:'Da una vuelta completa alrededor del monumento y de cada esquina, mirando siempre al centro.', circ:1, m:40}
+  {id:'mo', t:'Monumento y esquinas', i:'Da una vuelta completa alrededor del monumento y de cada esquina, mirando siempre al centro.', circ:1, m:40},
+  {id:'am', t:'Ambiente: autos y personas', i:'Solo como referencia para la animación. Desde una esquina, deja que pasen los autos, motos y peatones típicos. Tómalos de lejos, sin acercarte a las caras.', py:61, a:-90, l:40, m:25}
 ];
 
 // ---------- Utilidades ----------
@@ -343,8 +344,9 @@ function zip(files){
 
 // ---------- Enviar ----------
 let claves=[];
-const notasGuardadas = () => ({medida:$('#medida').value.trim(), notas:$('#notas').value.trim()});
-['medida','notas'].forEach(id => {
+const CAMPOS=['medida','vehiculos','personas','notas'];
+const notasGuardadas = () => Object.fromEntries(CAMPOS.map(k=>[k,$('#'+k).value.trim()]));
+CAMPOS.forEach(id => {
   const el=$('#'+id); el.value=localStorage.getItem('pxp-'+id)||'';
   el.addEventListener('input',()=>localStorage.setItem('pxp-'+id,el.value));
 });
