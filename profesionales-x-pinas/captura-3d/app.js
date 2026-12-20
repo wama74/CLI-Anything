@@ -9,6 +9,7 @@
 
 // ---------- Configuración (por URL: ?calle=...&drive=...&clave=...&res=alta) ----------
 const qs = new URLSearchParams(location.search);
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const CFG = {
   calle: qs.get('calle') || 'Calle Sucre',
   inicio: [-3.680361, -79.683635],
@@ -16,7 +17,8 @@ const CFG = {
   drive: qs.get('drive') || '',
   clave: qs.get('clave') || '',            // con clave, cada foto se sube a subir.php en el mismo servidor
   sesion: (qs.get('sesion') || new Date().toISOString().slice(0,10)).replace(/[^\w-]/g,''),
-  maxLado: qs.get('res')==='alta' ? 3840 : 1920,   // resolución liviana por defecto
+  maxLado: qs.get('res')==='alta' ? 3840 : IOS ? 1600 : 1920,   // resolución liviana; menor en iPhone para no agotar memoria
+  ritmo: IOS ? 220 : 130,                  // ms entre análisis de imagen
   lote: 50,
   calidad: 0.9,
   avance: 0.2, minMs: 450, maxMs: 2500,
@@ -279,11 +281,22 @@ function decir(t, ya){
 async function pantallaEncendida(on){
   try{ if(on && 'wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); if(!on && wake){ await wake.release(); wake=null; } }catch(_){}
 }
-document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible' && cap.activa) pantallaEncendida(true); });
+// Al salir de la app se apaga la cámara (en iPhone, dejarla encendida en segundo plano provoca cierres).
+document.addEventListener('visibilitychange', async () => {
+  if(!cap.activa) return;
+  if(document.visibilityState==='hidden'){ cerrarCamara(); }
+  else { try{ await abrirCamara(); cap.prev=null; cap.ref=null; pantallaEncendida(true); }catch(_){ msg('Toca Terminar y vuelve a entrar para reabrir la cámara.','bad'); } }
+});
+// Diagnóstico: si la página se cierra sola, al volver se dice en qué etapa estaba.
+const etapa = t => { try{ localStorage.setItem('pxp-etapa', t); }catch(_){} };
+addEventListener('pagehide', () => etapa('ok'));
+addEventListener('error', e => { try{ localStorage.setItem('pxp-error', String(e.message||e).slice(0,200)); }catch(_){} });
 
 // ---------- Cámara y análisis ----------
 const vid = $('#vid');
 const AW=128, AH=96;
+const bufG=[new Float32Array(AW*AH),new Float32Array(AW*AH),new Float32Array(AW*AH)]; let bufI=0;
+const bufS=new Float32Array(240*180);
 const cA=document.createElement('canvas'); cA.width=AW; cA.height=AH; const xA=cA.getContext('2d',{willReadFrequently:true});
 const cS=document.createElement('canvas'); cS.width=240; cS.height=180; const xS=cS.getContext('2d',{willReadFrequently:true});
 const cF=document.createElement('canvas'); const xF=cF.getContext('2d');
@@ -292,7 +305,7 @@ const cap = {activa:false};
 
 function grises(){
   xA.drawImage(vid,0,0,AW,AH);
-  const d=xA.getImageData(0,0,AW,AH).data, g=new Float32Array(AW*AH);
+  const d=xA.getImageData(0,0,AW,AH).data, g=bufG[bufI=(bufI+1)%3];
   for(let i=0,j=0;i<g.length;i++,j+=4) g[i]=d[j]*.299+d[j+1]*.587+d[j+2]*.114;
   return g;
 }
@@ -316,7 +329,7 @@ function diferencia(g1,g2){ let s=0; for(let i=0;i<g1.length;i+=3) s+=Math.abs(g
 function nitidez(){
   const vw=vid.videoWidth, vh=vid.videoHeight, sw=vw/2.5, sh=vh/2.5;
   xS.drawImage(vid,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,240,180);
-  const d=xS.getImageData(0,0,240,180).data, W=240, H_=180, g=new Float32Array(W*H_);
+  const d=xS.getImageData(0,0,240,180).data, W=240, H_=180, g=bufS;
   for(let i=0,j=0;i<g.length;i++,j+=4) g[i]=d[j]*.299+d[j+1]*.587+d[j+2]*.114;
   let m=0,m2=0,c=0;
   for(let y=1;y<H_-1;y++) for(let x=1;x<W-1;x++){ const i=y*W+x, l=4*g[i]-g[i-1]-g[i+1]-g[i-W]-g[i+W]; m+=l; m2+=l*l; c++; }
@@ -325,11 +338,13 @@ function nitidez(){
 async function abrirCamara(){
   if(stream) return;
   const alta = CFG.maxLado>1920;
-  stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:alta?3840:1920}, height:{ideal:alta?2160:1080}, frameRate:{ideal:30}}});
+  etapa('abriendo la cámara');
+  stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:alta?3840:IOS?1280:1920}, height:{ideal:alta?2160:IOS?720:1080}, frameRate:{ideal:30}}});
   vid.srcObject = stream;
   await vid.play().catch(()=>{});
   await new Promise(r => vid.videoWidth ? r() : vid.addEventListener('loadedmetadata', r, {once:true}));
   const s = stream.getVideoTracks()[0]?.getSettings?.() || {};
+  etapa('capturando');
   cap.camara = {ancho:s.width||vid.videoWidth, alto:s.height||vid.videoHeight, agente:navigator.userAgent};
 }
 function cerrarCamara(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; vid.srcObject=null; } }
@@ -391,7 +406,7 @@ async function arrancar(saludo){
 }
 function bucle(){
   if(!cap.activa) return;
-  cap.timer = setTimeout(bucle, 130);
+  cap.timer = setTimeout(bucle, CFG.ritmo);
   if(cap.pausa || cap.ocupado || !vid.videoWidth) return;
   (cap.modo==='est' ? pasoEstacion : pasoContinuo)();
 }
@@ -575,7 +590,7 @@ async function disparar(a, est){
     }
     rec.id = await req(store('readwrite').add(rec));
     if(est) (H[est.estacion.id] ||= new Set()).add(est.toma.id);
-    cap.ref=a.f; cap.lastShot=Date.now(); cap.n++;
+    cap.ref={col:a.f.col,row:a.f.row,g:Float32Array.from(a.f.g)}; cap.lastShot=Date.now(); cap.n++;
     $('#capN').textContent=cap.n;
     const fl=$('#flash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
     navigator.vibrate?.(25);
@@ -597,7 +612,7 @@ $('#btnPausa').addEventListener('click', () => {
 $('#btnFin').addEventListener('click', () => {
   $('#preg').hidden=true;
   cap.activa=false; clearTimeout(cap.timer);
-  cerrarCamara(); pantallaEncendida(false);
+  cerrarCamara(); pantallaEncendida(false); etapa('inicio');
   speechSynthesis?.cancel?.();
   toast(`Guardado. Llevas ${cap.n||0} fotos en total.`);
   go('pasadas');
@@ -753,5 +768,11 @@ $('#calleNombre').textContent = CFG.calle;
 $('#lnkInicio').href = mapa(CFG.inicio);
 $('#lnkFin').href = mapa(CFG.fin);
 if(!window.isSecureContext || !navigator.mediaDevices) toast('Abre esta página con https para usar la cámara.');
+{
+  const e=localStorage.getItem('pxp-etapa'), err=localStorage.getItem('pxp-error');
+  if(e && e!=='ok' && e!=='inicio') setTimeout(()=>toast(`La app se cerró sola mientras estaba ${e}. Tus fotos guardadas siguen aquí.`), 800);
+  if(err){ console.warn('Último error:', err); localStorage.removeItem('pxp-error'); }
+  etapa('inicio');
+}
 openDB().then(()=>subir()).catch(()=>toast('Este navegador no permite guardar fotos. Usa Chrome o Safari actualizados.'));
 }
