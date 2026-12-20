@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Captura 3D · Profesionales X Piñas</title>
+<meta name="description" content="Captura automática de fotos para reconstruir en 3D una calle de Piñas.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- Logo reutilizable: la X son dos brochazos rojos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="brushx" viewBox="0 0 100 100">
+      <path fill="currentColor" d="M14 9c5-3 9 0 13 4 9 10 17 22 26 33 10 12 20 24 31 35 3 3 6 7 3 11-3 3-8 1-11-2C64 79 53 66 43 53 34 42 24 31 15 20c-3-3-5-8-1-11z"/>
+      <path fill="currentColor" d="M86 12c3 3 2 7-1 10C74 33 64 45 54 57 45 68 36 79 26 90c-3 3-8 4-11 1-2-3 0-7 3-10 10-10 20-21 29-32 10-12 20-25 31-36 2-3 6-4 8-1z"/>
+      <path fill="currentColor" opacity=".55" d="M20 24c2 1 3 3 1 4s-4-1-3-3zM78 86c2 0 3 2 2 3s-4 0-3-2zM90 18c1 0 2 1 1 2s-2 0-1-2zM9 94c2-1 4 0 3 2s-4 1-3-2z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="logo" href="#" data-go="inicio" aria-label="Profesionales por Piñas, inicio">
+    <span>Profesionales</span><svg class="x" aria-hidden="true"><use href="#brushx"/></svg><span>Piñas</span>
+  </a>
+</header>
+
+<!-- ============ INICIO ============ -->
+<main id="inicio" class="screen">
+  <section class="hero band">
+    <div class="hero-txt">
+      <p class="kicker">Gemelo digital · <span id="calleNombre">Calle Sucre</span>, Piñas</p>
+      <h1>Camina la calle. La app toma las fotos sola.</h1>
+      <p class="lead">Con estas fotos reconstruimos la calle en 3D para proponer su regeneración urbana. No tienes que tocar nada mientras caminas: solo mueve el celular despacio.</p>
+      <div class="cta">
+        <button class="btn primary" data-go="pasadas" id="btnEmpezar">Empezar</button>
+        <a class="btn ghost" id="lnkInicio" target="_blank" rel="noopener">Ver punto de inicio</a>
+        <a class="btn ghost" id="lnkFin" target="_blank" rel="noopener">Ver punto final</a>
+      </div>
+    </div>
+
+    <figure class="demo" aria-label="Animación: una persona camina por la vereda y el celular toma fotos que se superponen">
+      <svg viewBox="0 0 360 240" role="img">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe3f5"/><stop offset="1" stop-color="#f4f1ea"/></linearGradient>
+        </defs>
+        <rect width="360" height="240" fill="url(#sky)"/>
+        <path d="M0 120 Q60 92 120 108 T240 100 T360 104 V140 H0z" fill="#b9c7b0" opacity=".7"/>
+        <!-- fachadas -->
+        <g class="fach">
+          <rect x="6" y="52" width="58" height="118" fill="#e9e1d3"/><rect x="6" y="52" width="58" height="8" fill="#d9cfbd"/>
+          <rect x="68" y="30" width="52" height="140" fill="#f3f3f0"/><rect x="68" y="30" width="52" height="7" fill="#dcdcd6"/>
+          <rect x="124" y="64" width="62" height="106" fill="#c9d6c6"/>
+          <rect x="190" y="40" width="56" height="130" fill="#eee6da"/>
+          <rect x="250" y="20" width="50" height="150" fill="#f6f6f4"/><rect x="250" y="20" width="50" height="6" fill="#dedcd6"/>
+          <rect x="304" y="58" width="56" height="112" fill="#e3ddd0"/>
+          <g fill="#8fa6b8" opacity=".85">
+            <rect x="14" y="70" width="14" height="18"/><rect x="40" y="70" width="14" height="18"/><rect x="14" y="100" width="14" height="18"/><rect x="40" y="100" width="14" height="18"/>
+            <rect x="76" y="46" width="36" height="14"/><rect x="76" y="70" width="36" height="14"/><rect x="76" y="94" width="36" height="14"/><rect x="76" y="118" width="36" height="14"/>
+            <rect x="134" y="80" width="16" height="20"/><rect x="160" y="80" width="16" height="20"/><rect x="134" y="110" width="16" height="20"/><rect x="160" y="110" width="16" height="20"/>
+            <rect x="198" y="54" width="40" height="16"/><rect x="198" y="80" width="40" height="16"/><rect x="198" y="106" width="40" height="16"/>
+            <rect x="258" y="34" width="34" height="14"/><rect x="258" y="58" width="34" height="14"/><rect x="258" y="82" width="34" height="14"/><rect x="258" y="106" width="34" height="14"/>
+            <rect x="312" y="72" width="16" height="20"/><rect x="336" y="72" width="16" height="20"/><rect x="312" y="104" width="16" height="20"/><rect x="336" y="104" width="16" height="20"/>
+          </g>
+          <g fill="#6f5d4b"><rect x="22" y="142" width="26" height="28"/><rect x="84" y="144" width="20" height="26"/><rect x="146" y="142" width="22" height="28"/><rect x="206" y="142" width="24" height="28"/><rect x="264" y="142" width="22" height="28"/><rect x="320" y="142" width="24" height="28"/></g>
+        </g>
+        <rect y="170" width="360" height="22" fill="#cfcac0"/>
+        <rect y="192" width="360" height="48" fill="#5a5a58"/>
+        <g stroke="#f2f2f2" stroke-width="3" stroke-dasharray="18 14"><line x1="0" y1="218" x2="360" y2="218"/></g>
+        <!-- fotos que se quedan marcadas, superpuestas -->
+        <g class="shots" fill="none" stroke="#d7191f" stroke-width="2">
+          <rect x="20" y="40" width="70" height="128" rx="2"/>
+          <rect x="62" y="40" width="70" height="128" rx="2"/>
+          <rect x="104" y="40" width="70" height="128" rx="2"/>
+          <rect x="146" y="40" width="70" height="128" rx="2"/>
+          <rect x="188" y="40" width="70" height="128" rx="2"/>
+          <rect x="230" y="40" width="70" height="128" rx="2"/>
+          <rect x="272" y="40" width="70" height="128" rx="2"/>
+        </g>
+        <!-- persona con celular que avanza -->
+        <g class="walker">
+          <rect x="22" y="40" width="70" height="128" rx="2" fill="#fff" opacity=".18" stroke="#fff" stroke-width="2"/>
+          <ellipse cx="57" cy="232" rx="14" ry="4" fill="#000" opacity=".25"/>
+          <circle cx="57" cy="178" r="7" fill="#2b2b2b"/>
+          <path d="M48 188h18l3 30h-24z" fill="#1d1d1d"/>
+          <rect x="51" y="190" width="12" height="18" rx="2.5" fill="#111" stroke="#fafafa" stroke-width="1.5"/>
+          <circle cx="57" cy="194" r="1.6" fill="#d7191f"/>
+        </g>
+      </svg>
+      <figcaption>Celular vertical, de frente a las fachadas, pasos cortos. Cada recuadro rojo es una foto: se superponen solas.</figcaption>
+    </figure>
+  </section>
+
+  <section class="band rules">
+    <h2>Cómo sostener el celular</h2>
+    <ol class="steps">
+      <li><b>Vertical, a la altura del pecho.</b> Con los dos brazos firmes, como si leyeras un mensaje.</li>
+      <li><b>Pasos cortos y suaves.</b> Sin girar rápido. Si vas muy rápido, la app te avisa con voz.</li>
+      <li><b>Sin zoom y sin tapar la cámara.</b> Limpia el lente antes de empezar.</li>
+      <li><b>No toques la pantalla.</b> La app decide cuándo tomar cada foto y vibra al hacerlo.</li>
+    </ol>
+  </section>
+
+  <section class="band prep">
+    <h2>Antes de salir</h2>
+    <ul class="checks">
+      <li>Domingo temprano o mañana nublada: poca gente, pocos autos, sin sombras duras.</li>
+      <li>Batería llena y unos 3 GB libres en el celular.</li>
+      <li>Si un auto o una persona tapa una fachada, no te detengas: sigue y, si quedó muy tapada, repite ese tramo. Las fotos repetidas ayudan a borrarlos del modelo.</li>
+      <li>Una cinta métrica: mide el ancho de una puerta o de la vereda y anótalo al final.</li>
+      <li>Alrededor de una hora para las 11 pasadas.</li>
+    </ul>
+  </section>
+
+  <footer class="band foot">
+    <p><b>Profesionales X Piñas</b> es una organización sin fines de lucro de pineños que vivimos en Estados Unidos y aportamos ideas para el bienestar y las obras de nuestro cantón.</p>
+    <p class="small">Las fotos se guardan solo en este celular hasta que tú las envíes.</p>
+  </footer>
+</main>
+
+<!-- ============ PASADAS ============ -->
+<main id="pasadas" class="screen" hidden>
+  <section class="band">
+    <h1 class="h1s">Las 11 pasadas</h1>
+    <p class="lead">Haz una por una, siempre del punto de inicio al punto final. Al terminar cada pasada, vuelve aquí.</p>
+    <div class="total"><div class="bar"><i id="totBar"></i></div><span id="totTxt">0 fotos</span></div>
+    <ol id="lista" class="pasadas"></ol>
+    <div class="cta"><button class="btn primary" data-go="enviar">Enviar fotos</button></div>
+  </section>
+</main>
+
+<!-- ============ CAPTURA ============ -->
+<main id="captura" class="screen cam" hidden>
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="flash" id="flash"></div>
+  <div class="hud top">
+    <p class="pname" id="capTitulo">Pasada</p>
+    <p class="pinst" id="capInst"></p>
+  </div>
+  <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="level" aria-hidden="true"><div class="zone" id="lvZone"></div><div class="dot" id="lvDot"></div></div>
+  <div class="hud bottom">
+    <p class="msg" id="capMsg" role="status" aria-live="polite">Preparando cámara…</p>
+    <div class="stats">
+      <div><b id="capN">0</b><span>fotos</span></div>
+      <div><span class="q" id="capQ"></span><span id="capQt">nitidez</span></div>
+      <div><span class="spd"><i id="capSpd"></i></span><span>velocidad</span></div>
+    </div>
+    <div class="row">
+      <button class="btn ghost light" id="btnPausa">Pausar</button>
+      <button class="btn primary" id="btnFin">Terminar pasada</button>
+    </div>
+  </div>
+</main>
+
+<!-- ============ ENVIAR ============ -->
+<main id="enviar" class="screen" hidden>
+  <section class="band">
+    <h1 class="h1s">Enviar las fotos</h1>
+    <p class="lead" id="envResumen"></p>
+    <label for="medida">Medida de referencia</label>
+    <input id="medida" type="text" placeholder="Ej.: puerta de la farmacia, 1,20 m de ancho">
+    <label for="notas">Notas para el equipo</label>
+    <textarea id="notas" rows="3" placeholder="Algo que debamos saber: obras, lluvia, una pasada repetida…"></textarea>
+    <ol class="steps how">
+      <li>Toca <b>Compartir</b> en cada lote y elige <b>Drive</b>.</li>
+      <li>Guarda en la carpeta que te compartió Walter. Si no aparece Drive, usa <b>Descargar</b> y súbelo luego.</li>
+      <li>No uses WhatsApp: reduce la calidad de las fotos.</li>
+    </ol>
+    <a class="btn ghost" id="lnkDrive" target="_blank" rel="noopener" hidden>Abrir la carpeta de Drive</a>
+    <ul id="lotes" class="lotes"></ul>
+    <div class="danger">
+      <button class="btn ghost" id="btnBorrar">Borrar todas las fotos del celular</button>
+      <p class="small" id="borrarTxt">Hazlo solo cuando Walter confirme que recibió todo.</p>
+    </div>
+    <div class="cta"><button class="btn ghost" data-go="pasadas">Volver a las pasadas</button></div>
+  </section>
+</main>
+
+<p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+<script src="app.js"></script>
+</body>
+</html>
