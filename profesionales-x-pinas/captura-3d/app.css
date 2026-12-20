@@ -135,3 +135,49 @@ input,textarea{display:block;width:100%;font-family:inherit;font-size:16px;line-
   .demo{order:-1}
   .logo{font-size:16px}
 }
+
+/* Recorrido y cobertura */
+.ruta{background:var(--panel);border-radius:14px;padding:14px 16px;margin:4px auto 16px}
+.ruta h2{font-size:20px;margin:0 0 2px}
+.rhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ruta .acts{display:flex;gap:8px;flex-wrap:wrap}
+.ruta .btn{min-height:44px;padding:8px 16px;font-size:15px}
+.gps{margin:0;font-weight:600;font-size:15px}
+.prog{display:flex;align-items:center;gap:10px;margin-top:8px}
+.prog .bar{background:#ffffff33;height:6px}
+.prog span{font-size:14px;font-weight:600;white-space:nowrap}
+.cov{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin-top:8px}
+.cov div{display:grid;gap:2px}
+.cov i{display:block;height:5px;border-radius:2px;background:#ffffff30}
+.cov i.ok{background:#2ecc71}
+.cov div.aqui i{outline:1.5px solid #fff}
+.pas .cov{margin:0 0 8px}.pas .cov i{background:var(--line)}.pas .cov i.ok{background:#1d8a4a}
+
+/* Plan por pasos */
+.paso{border-top:1px solid var(--line);padding-top:20px;margin:22px auto 0}
+.paso h2{display:flex;align-items:center;gap:10px}
+.num{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-size:17px}
+.paso .acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.medidas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.medidas label{margin:8px 0 4px;font-size:14px}
+.plano{margin:12px 0;background:var(--panel);border-radius:14px;overflow:hidden}
+.plano svg{display:block;width:100%;height:auto}
+.plano figcaption{padding:8px 12px;font-size:13px;color:var(--mute)}
+.lineas .pas{grid-template-columns:minmax(0,1fr)}
+/* Captura por estaciones */
+.giro{position:absolute;left:50%;top:44%;width:120px;height:120px;margin:-60px 0 0 -60px;color:#fff;filter:drop-shadow(0 2px 6px #000a);transition:transform .15s linear}
+.giro.ok{color:#2ecc71}
+.tira{display:flex;gap:3px;margin-top:8px;flex-wrap:wrap}
+.tira i{width:9px;height:9px;border-radius:50%;background:#ffffff40}
+.tira i.ok{background:#2ecc71}.tira i.aqui{background:#d7191f;box-shadow:0 0 0 2px #fff}
+.stats .spd{margin-top:2px}
+
+/* Preguntas durante la captura */
+.preg{position:absolute;inset:auto 12px max(16px,env(safe-area-inset-bottom));z-index:3;background:#111e;color:#fff;border-radius:18px;padding:18px;display:grid;gap:10px;backdrop-filter:blur(6px)}
+.pq{font-size:21px;font-weight:800;line-height:1.2;margin:0}
+.preg .small{color:#ddd;margin:0}
+.pops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pops .btn{background:#fff;color:#111;min-height:52px;font-size:20px;font-weight:800;padding:8px}
+.pin{display:flex;gap:8px;align-items:center}
+.pin input{flex:1;background:#fff;color:#111;font-size:20px}
+.pin span{font-weight:700}

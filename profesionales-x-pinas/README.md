@@ -4,12 +4,20 @@ Herramientas de la organización Profesionales X Piñas para proponer la regener
 
 ## captura-3d
 
-Web app para capturar una calle con el celular y reconstruirla en 3D (fotogrametría) para Blender.
+Web app para capturar una calle con el celular y reconstruirla en 3D (fotogrametría) para Blender. Funciona en Android y iPhone desde el navegador (necesita https).
 
-- Funciona en Android y iPhone desde el navegador. Necesita https para usar la cámara.
-- La persona camina despacio; la app toma las fotos sola cuando la imagen avanzó lo suficiente (unas 80 % de superposición), descarta las movidas y avisa por voz si va rápido o si el celular está muy inclinado.
-- Guarda cada foto con GPS, rumbo e inclinación en el propio celular (IndexedDB).
-- Exporta lotes `.zip` de 50 fotos más un `.json` con los datos, para subirlos a Google Drive.
-- Parámetros por URL: `?drive=<enlace de la carpeta de Drive>` y `?calle=<nombre>`.
+**Lógica de captura**
+1. Medir: inicio y final con GPS (promedio de 9 s) y anchos de calzada y aceras con cinta.
+2. Estaciones: la app reparte estaciones cada ~3 m en cada acera y cada ~6 m en el centro. En cada una pide 6 tomas: hacia el final de la calle (calibra el giro), de frente a la acera opuesta (medio, arriba, abajo) y dos diagonales. Dispara sola cuando el celular está en el giro y la inclinación pedidos, quieto y nítido. Entre estaciones cuenta los pasos.
+3. Pasadas caminando: letreros, materiales, portales, monumento, escala y ambiente.
+4. Preguntas en el sitio: anchos, alto de puerta, estatura de referencia, pisos y material de cada fachada.
 
-Próximo paso (en la PC): quitar autos y personas con máscaras automáticas, reconstruir con COLMAP o Meshroom e importar a Blender.
+**Datos para reconstruir**: cada foto se nombra `D05_frente-arriba_123.jpg` (estación y toma) y lleva en el JSON su posición planificada `x_m` (desde el inicio) e `y_m` (+ izquierda), giro objetivo y medido, inclinación, GPS y medidas de escala.
+
+**Envío**: lotes .zip de 50 fotos, o subida automática a un servidor PHP (Hostinger) con `subir.php`.
+
+Parámetros por URL: `?clave=` (subida automática), `?drive=` (carpeta de Drive), `?calle=`, `?res=alta` (4K; por defecto 1920 px).
+
+**Instalar en Hostinger**: sube el contenido de `captura-3d/` a la carpeta del subdominio, cambia `$CLAVE` en `subir.php` y comparte `https://subdominio/?clave=TU_CLAVE`. Las fotos quedan en `capturas/<fecha>/`.
+
+Próximo paso (en la PC): quitar autos y personas con máscaras automáticas, reconstruir con COLMAP o Meshroom usando las posiciones planificadas e importar a Blender.

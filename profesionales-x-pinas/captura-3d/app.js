@@ -1,36 +1,62 @@
 /* Captura 3D · Profesionales X Piñas
-   Toma fotos automáticamente mientras la persona camina, descarta las movidas,
-   guarda todo en el celular (IndexedDB) y lo exporta en lotes .zip para subir a Drive. */
+   1. Se mide la calle (inicio y final con GPS, anchos con cinta).
+   2. La app genera estaciones cada pocos metros en la acera derecha, la izquierda y el centro.
+   3. En cada estación guía el giro y la inclinación del celular y dispara sola cuando está en posición.
+   4. Entre estaciones cuenta los pasos. Además hay pasadas caminando para letreros, materiales, etc.
+   Cada foto queda etiquetada con estación, toma, posición planificada y sensores, lista para reconstruir. */
 {
 'use strict';
 
-// ---------- Configuración (se puede cambiar por la URL: ?drive=...&calle=...) ----------
+// ---------- Configuración (por URL: ?calle=...&drive=...&clave=...&res=alta) ----------
 const qs = new URLSearchParams(location.search);
 const CFG = {
   calle: qs.get('calle') || 'Calle Sucre',
   inicio: [-3.680361, -79.683635],
   fin: [-3.680584, -79.682754],
   drive: qs.get('drive') || '',
-  lote: 50,            // fotos por archivo .zip
-  calidad: 0.92,       // calidad JPEG
-  avance: 0.2,         // fracción del cuadro que debe avanzar para tomar otra foto (~80 % de superposición)
-  minMs: 450,          // tiempo mínimo entre fotos
-  maxMs: 2500          // si hay movimiento, toma al menos una foto cada 2,5 s
+  clave: qs.get('clave') || '',            // con clave, cada foto se sube a subir.php en el mismo servidor
+  sesion: (qs.get('sesion') || new Date().toISOString().slice(0,10)).replace(/[^\w-]/g,''),
+  maxLado: qs.get('res')==='alta' ? 3840 : 1920,   // resolución liviana por defecto
+  lote: 50,
+  calidad: 0.9,
+  avance: 0.2, minMs: 450, maxMs: 2500,
+  zancada: 0.75                             // metros por paso
 };
 
-// Cada pasada: dónde camina (py en el dibujo), hacia dónde apunta la cámara (a, grados) e inclinación objetivo.
+// Bandas verticales según la inclinación del celular (beta: 90 = vertical)
+const BANDAS = {arriba:{zona:[102,125]}, medio:{zona:[80,100]}, abajo:{zona:[55,77]}};
+const bandaDe = b => b==null ? 'medio' : b>=101 ? 'arriba' : b<78 ? 'abajo' : 'medio';
+
+// Líneas de estaciones. rel = giro respecto de "mirar hacia el final de la calle" (+ derecha, - izquierda).
+const CALIBRA = {id:'calle', rel:0, b:'medio', t:'Apunta hacia el final de la calle y quédate quieto', cal:1};
+const LINEAS = [
+  {id:'der', n:'Acera derecha', L:'D', paso:3, txt:'Camina por la acera derecha, de espaldas al inicio.', tomas:[
+    {id:'frente', rel:-90, b:'medio', t:'Gira a tu izquierda, de frente a la acera de enfrente'},
+    {id:'frente-arriba', rel:-90, b:'arriba', t:'Sube el celular a los pisos altos de enfrente'},
+    {id:'frente-abajo', rel:-90, b:'abajo', t:'Baja el celular a la vereda de enfrente'},
+    {id:'diag-adelante', rel:-45, b:'medio', t:'Gira en diagonal hacia adelante'},
+    {id:'diag-atras', rel:-135, b:'medio', t:'Gira en diagonal hacia atrás'}]},
+  {id:'izq', n:'Acera izquierda', L:'I', paso:3, txt:'Cruza y camina por la acera izquierda, de espaldas al inicio.', tomas:[
+    {id:'frente', rel:90, b:'medio', t:'Gira a tu derecha, de frente a la acera de enfrente'},
+    {id:'frente-arriba', rel:90, b:'arriba', t:'Sube el celular a los pisos altos de enfrente'},
+    {id:'frente-abajo', rel:90, b:'abajo', t:'Baja el celular a la vereda de enfrente'},
+    {id:'diag-adelante', rel:45, b:'medio', t:'Gira en diagonal hacia adelante'},
+    {id:'diag-atras', rel:135, b:'medio', t:'Gira en diagonal hacia atrás'}]},
+  {id:'cen', n:'Centro de la calle', L:'C', paso:6, txt:'Solo cuando no pasen autos. Si hay tráfico, salta esta línea o hazla con un ayudante que vigile.', tomas:[
+    {id:'derecha', rel:90, b:'medio', t:'Gira a tu derecha, a las fachadas de ese lado'},
+    {id:'derecha-arriba', rel:90, b:'arriba', t:'Sube el celular a los pisos altos'},
+    {id:'izquierda', rel:-90, b:'medio', t:'Gira a tu izquierda, a las fachadas de ese lado'},
+    {id:'izquierda-arriba', rel:-90, b:'arriba', t:'Sube el celular a los pisos altos'},
+    {id:'atras', rel:180, b:'medio', t:'Date la vuelta, mirando hacia el inicio de la calle'}]}
+];
+
+// Pasadas caminando (captura continua)
 const PASADAS = [
-  {id:'d1', t:'Vereda derecha · de frente', i:'Celular de frente a los edificios de tu derecha.', py:61, a:90, m:90},
-  {id:'d2', t:'Vereda derecha · hacia adelante', i:'Gira el celular unos 45° hacia donde caminas.', py:61, a:45, m:90},
-  {id:'d3', t:'Vereda derecha · hacia atrás', i:'Gira el celular unos 45° hacia atrás.', py:61, a:135, m:90},
-  {id:'i1', t:'Vereda izquierda · de frente', i:'Cruza. Celular de frente a los edificios de tu izquierda.', py:19, a:-90, m:90},
-  {id:'i2', t:'Vereda izquierda · hacia adelante', i:'Gira el celular unos 45° hacia donde caminas.', py:19, a:-45, m:90},
-  {id:'i3', t:'Vereda izquierda · hacia atrás', i:'Gira el celular unos 45° hacia atrás.', py:19, a:-135, m:90},
-  {id:'cd', t:'Fachadas completas de la derecha', i:'Desde la vereda izquierda, apunta a la acera de enfrente. Inclina un poco hacia arriba para que entre el último piso.', py:19, a:90, l:46, m:90, up:1},
-  {id:'ci', t:'Fachadas completas de la izquierda', i:'Desde la vereda derecha, apunta a la acera de enfrente, un poco hacia arriba.', py:61, a:-90, l:46, m:90, up:1},
-  {id:'po', t:'Portales y corredores', i:'Recorre por dentro los portales. Apunta a los lados y un poco hacia arriba.', py:71, a:0, m:60},
-  {id:'tx', t:'Materiales y texturas', i:'Acércate a 1 metro y recorre de frente cada material: pisos, paredes, cerámica, madera, metal, barandas, puertas, ventanas y letreros.', py:61, a:90, l:9, m:80, tex:1},
+  {id:'le', t:'Letreros y elementos urbanos', i:'Fotografía de frente cada letrero, señal, semáforo, poste, banca, árbol, basurero, reja y toldo. Acércate lo necesario para que se lea.', py:61, a:90, l:14, m:60},
+  {id:'tx', t:'Materiales y texturas', i:'A 1 metro, recorre de frente cada material: pisos, paredes, cerámica, madera, metal, vidrio, barandas, puertas y ventanas.', py:61, a:90, l:9, m:80},
+  {id:'po', t:'Portales y corredores', i:'Recorre por dentro los portales. Apunta a los lados, al techo y al piso.', py:71, a:0, m:60},
   {id:'mo', t:'Monumento y esquinas', i:'Da una vuelta completa alrededor del monumento y de cada esquina, mirando siempre al centro.', circ:1, m:40},
+  {id:'es', t:'Referencias de escala', i:'Extiende la cinta en la vereda y fotografíala. Luego, la persona de referencia de pie junto a una puerta y junto a un árbol, de cuerpo entero y de frente.', py:61, a:90, l:20, m:15},
   {id:'am', t:'Ambiente: autos y personas', i:'Solo como referencia para la animación. Desde una esquina, deja que pasen los autos, motos y peatones típicos. Tómalos de lejos, sin acercarte a las caras.', py:61, a:-90, l:40, m:25}
 ];
 
@@ -38,8 +64,59 @@ const PASADAS = [
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mapa = p => `https://www.google.com/maps/search/?api=1&query=${p[0]},${p[1]}`;
+const pad = (n,k) => String(n).padStart(k,'0');
+const num = (id,def) => { const v=parseFloat(String($('#'+id).value).replace(',','.')); return isFinite(v)&&v>0 ? v : def; };
+const norm180 = x => ((x+540)%360)-180;
 let toastT;
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3200);}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500);}
+
+// ---------- Recorrido ----------
+function leerRuta(){
+  try{ const r=JSON.parse(localStorage.getItem('pxp-ruta')); if(r&&r.ini&&r.fin) return r; }catch(_){}
+  return {ini:CFG.inicio, fin:CFG.fin, accIni:null, accFin:null, gpsIni:false, gpsFin:false};
+}
+let ruta = leerRuta();
+const guardarRuta = () => localStorage.setItem('pxp-ruta', JSON.stringify(ruta));
+function enu(lat,lon){
+  const R=6371000, r=Math.PI/180;
+  return [(lon-ruta.ini[1])*r*R*Math.cos(ruta.ini[0]*r), (lat-ruta.ini[0])*r*R];
+}
+function geom(){
+  const B=enu(ruta.fin[0],ruta.fin[1]), L=Math.hypot(B[0],B[1]) || 1;
+  return {L, ux:B[0]/L, uy:B[1]/L, rumbo:(Math.atan2(B[0],B[1])*180/Math.PI+360)%360};
+}
+function posicion(g){                       // metros a lo largo de la calle y desvío lateral (+ izquierda)
+  if(!g) return null;
+  const P=enu(g.lat,g.lon), G=geom();
+  return {d:P[0]*G.ux+P[1]*G.uy, lat:G.ux*P[1]-G.uy*P[0], acc:g.acc};
+}
+function anchos(){ return {calzada:num('m_calzada',7), der:num('m_vder',2), izq:num('m_vizq',2)}; }
+function estaciones(lin){                   // estaciones repartidas a lo largo de la calle
+  const G=geom(), n=Math.max(2, Math.round(G.L/lin.paso)+1), sep=G.L/(n-1), A=anchos();
+  const lat = lin.id==='der' ? -(A.calzada/2+A.der/2) : lin.id==='izq' ? (A.calzada/2+A.izq/2) : 0;
+  return {n, sep, pasos:Math.max(2,Math.round(sep/CFG.zancada)), lista:Array.from({length:n},(_,k)=>({k, id:lin.L+pad(k+1,2), d:+(k*sep).toFixed(2), lat:+lat.toFixed(2)}))};
+}
+function textoRuta(){
+  const G=geom();
+  const fuente = ruta.gpsIni && ruta.gpsFin ? 'marcados con GPS' : ruta.gpsIni || ruta.gpsFin ? 'uno marcado con GPS y otro del mapa' : 'tomados del mapa; márcalos en el sitio';
+  $('#rutaTxt').textContent = `Largo: ${Math.round(G.L)} m. Puntos ${fuente}.`;
+}
+function marcarPunto(cual, boton){
+  if(!('geolocation' in navigator)){ toast('Este celular no tiene GPS disponible en el navegador.'); return; }
+  const lect=[], txt=boton.textContent; boton.disabled=true;
+  const fin = Date.now()+9000;
+  const id = navigator.geolocation.watchPosition(p=>{ lect.push(p.coords); boton.textContent=`Midiendo… ±${Math.round(p.coords.accuracy)} m`; }, ()=>{}, {enableHighAccuracy:true, maximumAge:0});
+  const t = setInterval(()=>{
+    if(Date.now()<fin) return;
+    clearInterval(t); navigator.geolocation.clearWatch(id); boton.disabled=false; boton.textContent=txt;
+    if(!lect.length){ toast('No llegó señal de GPS. Sal a cielo abierto e intenta de nuevo.'); return; }
+    let sw=0,la=0,lo=0; for(const c of lect){ const w=1/Math.max(1,c.accuracy)**2; sw+=w; la+=c.latitude*w; lo+=c.longitude*w; }
+    const acc=Math.min(...lect.map(c=>c.accuracy));
+    if(cual==='ini'){ ruta.ini=[la/sw,lo/sw]; ruta.accIni=acc; ruta.gpsIni=true; } else { ruta.fin=[la/sw,lo/sw]; ruta.accFin=acc; ruta.gpsFin=true; }
+    guardarRuta(); renderPlan();
+    toast(`${cual==='ini'?'Inicio':'Final'} marcado (±${Math.round(acc)} m).`);
+  }, 500);
+}
 
 // ---------- Base de datos local ----------
 let db;
@@ -54,8 +131,19 @@ function openDB(){
 }
 const store = mode => db.transaction('fotos',mode).objectStore('fotos');
 const contar = id => req(store('readonly').index('pasada').count(id));
+// Tomas hechas por estación: {'D05': Set('calle','frente',...)}
+async function hechas(){
+  const out={};
+  await new Promise((res,rej)=>{
+    const r=store('readonly').openCursor();
+    r.onsuccess=()=>{ const c=r.result; if(!c) return res(); const v=c.value; if(v.estacion){ (out[v.estacion] ||= new Set()).add(v.toma); } c.continue(); };
+    r.onerror=()=>rej(r.error);
+  });
+  return out;
+}
+const estLista = (h,lin,e) => { const s=h[e.id]; return s && s.size >= lin.tomas.length+1; };
 
-// ---------- Dibujo de cada pasada (vista desde arriba) ----------
+// ---------- Dibujos ----------
 function icono(p){
   const fac='#d9d3c7', ver='#c4bfb4', calle='#5a5a58';
   let s=`<svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" fill="${calle}"/>`+
@@ -63,99 +151,144 @@ function icono(p){
     `<rect y="56" width="120" height="10" fill="${ver}"/><rect y="66" width="120" height="14" fill="${fac}"/>`+
     `<line x1="6" y1="40" x2="114" y2="40" stroke="#eee" stroke-width="1.5" stroke-dasharray="7 6"/>`;
   if(p.circ){
-    s+=`<circle cx="60" cy="40" r="7" fill="#f4efe6" stroke="#d7191f" stroke-width="2"/>`+
-       `<circle cx="60" cy="40" r="20" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`+
-       `<path d="M80 40l-4-5h8z" fill="#fff"/><circle cx="40" cy="40" r="4" fill="#111" stroke="#fff" stroke-width="1.5"/>`+
-       `<path d="M44 40l12-6v12z" fill="#d7191f" opacity=".85"/>`;
+    s+=`<circle cx="60" cy="40" r="7" fill="#f4efe6" stroke="#d7191f" stroke-width="2"/><circle cx="60" cy="40" r="20" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`+
+       `<path d="M80 40l-4-5h8z" fill="#fff"/><circle cx="40" cy="40" r="4" fill="#111" stroke="#fff" stroke-width="1.5"/><path d="M44 40l12-6v12z" fill="#d7191f" opacity=".85"/>`;
   } else {
     const L=p.l||20, r=Math.PI/180, a=p.a, x=60, y=p.py;
     const p1=[x+L*Math.cos((a-28)*r), y+L*Math.sin((a-28)*r)], p2=[x+L*Math.cos((a+28)*r), y+L*Math.sin((a+28)*r)];
     s+=`<path d="M${x} ${y}L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}z" fill="#d7191f" opacity=".85"/>`+
-       `<circle cx="${x}" cy="${y}" r="4" fill="#111" stroke="#fff" stroke-width="1.5"/>`+
-       `<path d="M24 ${y}h12m-4-3l4 3-4 3M84 ${y}h12m-4-3l4 3-4 3" stroke="#fff" stroke-width="1.5" fill="none" opacity=".9"/>`;
+       `<circle cx="${x}" cy="${y}" r="4" fill="#111" stroke="#fff" stroke-width="1.5"/>`;
+  }
+  return s+'</svg>';
+}
+// Mapa de estaciones: el inicio a la izquierda, la acera izquierda arriba y la derecha abajo.
+function plano(h){
+  const W=600, x0=40, x1=560, G=geom(), X=d=>x0+(x1-x0)*Math.max(0,Math.min(1,d/G.L));
+  const fila={izq:38, cen:85, der:132};
+  let s=`<svg viewBox="0 0 ${W} 176" role="img" aria-label="Mapa de estaciones">`+
+    `<rect width="${W}" height="176" fill="#5a5a58"/>`+
+    `<rect width="${W}" height="28" fill="#d9d3c7"/><rect y="28" width="${W}" height="20" fill="#c4bfb4"/>`+
+    `<rect y="122" width="${W}" height="20" fill="#c4bfb4"/><rect y="142" width="${W}" height="34" fill="#d9d3c7"/>`+
+    `<line x1="${x0}" y1="85" x2="${x1}" y2="85" stroke="#eee" stroke-width="2" stroke-dasharray="12 10" opacity=".5"/>`+
+    `<text x="8" y="19" font-size="13" fill="#333" font-weight="600">Fachadas izquierda</text>`+
+    `<text x="8" y="166" font-size="13" fill="#333" font-weight="600">Fachadas derecha</text>`+
+    `<text x="${x0}" y="108" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">Inicio</text>`+
+    `<text x="${x1}" y="108" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">Final</text>`+
+    `<path d="M${W/2-30} 108h60m-8-5l8 5-8 5" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`;
+  for(const lin of LINEAS){
+    const E=estaciones(lin); let sig=true;
+    for(const e of E.lista){
+      const ok=estLista(h,lin,e), parcial=!ok && h[e.id];
+      const next = !ok && sig; if(next) sig=false;
+      s+=`<circle cx="${X(e.d).toFixed(1)}" cy="${fila[lin.id]}" r="${next?6.5:4.5}" fill="${ok?'#2ecc71':parcial?'#ffd23f':next?'#d7191f':'#fff'}" stroke="${next?'#fff':'#222'}" stroke-width="${next?2:1}"/>`;
+    }
+  }
+  const p=posicion(gps);
+  if(p && gps && p.d>-15 && p.d<G.L+15){
+    const y = Math.max(30, Math.min(146, 85 - p.lat/ (anchos().calzada/2+anchos().izq) * 47));
+    s+=`<circle cx="${X(p.d).toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#2f80ed" stroke="#fff" stroke-width="2.5"/>`;
   }
   return s+'</svg>';
 }
 
-// ---------- Navegación entre pantallas ----------
+// ---------- Navegación ----------
 const screens = ['inicio','pasadas','captura','enviar'];
 function go(id){
   screens.forEach(s => $('#'+s).hidden = s!==id);
   $('.top').hidden = id==='captura';
   window.scrollTo(0,0);
-  if(id==='pasadas') renderPasadas();
+  if(id==='pasadas'){ vigilarGPS(); renderPlan(); }
   if(id==='enviar') renderEnviar();
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-go]');
-  if(b){ e.preventDefault(); go(b.dataset.go); }
-});
+document.addEventListener('click', e => { const b=e.target.closest('[data-go]'); if(b){ e.preventDefault(); go(b.dataset.go); } });
 
-async function renderPasadas(){
+let H={};
+async function renderPlan(){
+  textoRuta();
+  H = await hechas();
+  const pl=$('#plano');
+  pl.innerHTML = plano(H)+`<figcaption>Verde: estación lista. Amarillo: a medias. Rojo: la siguiente. Azul: tú, según el GPS.</figcaption>`;
+  $('#lineas').innerHTML = LINEAS.map((lin,i)=>{
+    const E=estaciones(lin), ok=E.lista.filter(e=>estLista(H,lin,e)).length;
+    return `<li class="pas${ok<E.n?' ':''}"><div>
+      <h3>${esc(lin.n)} · ${E.n} estaciones cada ${E.sep.toFixed(1)} m</h3>
+      <p>${esc(lin.txt)} Entre estaciones: unos ${E.pasos} pasos. ${lin.tomas.length+1} fotos por estación.</p>
+      <div class="meta"><span class="n${ok===E.n?' ok':''}">${ok} de ${E.n} listas</span>
+      <button class="btn ${ok<E.n && LINEAS.slice(0,i).every(l=>estaciones(l).lista.every(e=>estLista(H,l,e)))?'primary':'ghost'}" data-lin="${i}">${ok?'Continuar':'Empezar'}</button></div></div></li>`;
+  }).join('');
   const counts = await Promise.all(PASADAS.map(p=>contar(p.id)));
-  const total = counts.reduce((a,b)=>a+b,0), meta = PASADAS.reduce((a,p)=>a+p.m,0);
-  const next = counts.findIndex((n,i)=>n < PASADAS[i].m*0.6);
   $('#lista').innerHTML = PASADAS.map((p,i)=>`
-    <li class="pas${i===next?' next':''}">
-      ${icono(p)}
-      <div>
-        <h3>${i+1}. ${esc(p.t)}</h3>
-        <p>${esc(p.i)}</p>
-        <div class="meta">
-          <span class="n${counts[i]>=p.m*0.6?' ok':''}">${counts[i]} de ~${p.m} fotos</span>
-          <button class="btn ${i===next?'primary':'ghost'}" data-pas="${i}">${counts[i]?'Continuar':'Empezar'}</button>
-        </div>
-      </div>
-    </li>`).join('');
-  $('#totTxt').textContent = `${total} fotos`;
-  $('#totBar').style.width = Math.min(100, total/meta*100)+'%';
+    <li class="pas">${icono(p)}<div>
+      <h3>${esc(p.t)}</h3><p>${esc(p.i)}</p>
+      <div class="meta"><span class="n${counts[i]>=p.m*0.6?' ok':''}">${counts[i]} de ~${p.m} fotos</span>
+      <button class="btn ghost" data-pas="${i}">${counts[i]?'Continuar':'Empezar'}</button></div></div></li>`).join('');
+  const total = await req(store('readonly').count());
+  const meta = LINEAS.reduce((a,l)=>a+estaciones(l).n*(l.tomas.length+1),0) + PASADAS.reduce((a,p)=>a+p.m,0);
+  $('#totTxt').textContent = `${total} de ~${meta} fotos`;
+  $('#totBar').style.width = Math.min(100,total/meta*100)+'%';
+  estadoSubida();
 }
-$('#lista').addEventListener('click', e => {
-  const b = e.target.closest('[data-pas]');
-  if(b) iniciar(+b.dataset.pas);
-});
+$('#lista').addEventListener('click', e => { const b=e.target.closest('[data-pas]'); if(b) iniciarPasada(+b.dataset.pas); });
+$('#lineas').addEventListener('click', e => { const b=e.target.closest('[data-lin]'); if(b) iniciarLinea(+b.dataset.lin); });
+$('#btnIni').addEventListener('click', e => marcarPunto('ini', e.currentTarget));
+$('#btnFinR').addEventListener('click', e => marcarPunto('fin', e.currentTarget));
 
-// ---------- Sensores, voz y pantalla encendida ----------
-let gps=null, ori={a:null,b:null,g:null}, giro=0, wake=null, sensoresOk=false;
+// ---------- Sensores ----------
+let gps=null, ori={a:null,b:null,g:null}, giro=0, wake=null, sensoresOk=false, gpsWatch=null, pasos=0;
+function vigilarGPS(){
+  if(gpsWatch!==null || !('geolocation' in navigator)) return;
+  gpsWatch = navigator.geolocation.watchPosition(p=>{
+    gps={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,alt:p.coords.altitude,t:Date.now()};
+    const ps=posicion(gps), el=$('#gpsTxt'), G=geom();
+    if(el && ps) el.textContent = (ps.d<-10||ps.d>G.L+10) ? `Estás fuera del recorrido (±${Math.round(gps.acc)} m).` : `Estás a ${Math.max(0,Math.round(ps.d))} m del inicio (±${Math.round(gps.acc)} m).`;
+  },()=>{}, {enableHighAccuracy:true,maximumAge:1000});
+}
+let picoArriba=false, ultimoPaso=0, filtro=9.8;
 async function pedirSensores(){
+  vigilarGPS();
   if(sensoresOk) return;
   sensoresOk = true;
   try{ if(typeof DeviceOrientationEvent!=='undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); }catch(_){}
   try{ if(typeof DeviceMotionEvent!=='undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); }catch(_){}
-  addEventListener('deviceorientation', e => { ori={a:e.alpha,b:e.beta,g:e.gamma}; });
+  addEventListener('deviceorientation', e => { if(e.beta!=null) ori={a:e.alpha,b:e.beta,g:e.gamma,brujula:e.webkitCompassHeading??null}; });
   addEventListener('devicemotion', e => {
-    const r=e.rotationRate; if(!r) return;
-    const m=Math.hypot(r.alpha||0,r.beta||0,r.gamma||0);
-    giro = giro*0.7 + m*0.3;
+    const r=e.rotationRate; if(r) giro = giro*0.7 + Math.hypot(r.alpha||0,r.beta||0,r.gamma||0)*0.3;
+    const a=e.accelerationIncludingGravity; if(!a) return;
+    filtro = filtro*0.75 + Math.hypot(a.x||0,a.y||0,a.z||0)*0.25;          // contador de pasos sencillo
+    const now=Date.now();
+    if(!picoArriba && filtro>10.9 && now-ultimoPaso>330){ picoArriba=true; pasos++; ultimoPaso=now; }
+    else if(picoArriba && filtro<10.1) picoArriba=false;
   });
-  if('geolocation' in navigator){
-    navigator.geolocation.watchPosition(p=>{gps={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,alt:p.coords.altitude};},()=>{}, {enableHighAccuracy:true,maximumAge:2000});
-  }
   try{ await navigator.storage?.persist?.(); }catch(_){}
 }
-let ultimaVoz=0;
+// Dirección a la que mira la cámara trasera (grados, horario), a partir de alpha/beta/gamma.
+function rumboCamara(){
+  if(ori.a==null||ori.b==null||ori.g==null) return null;
+  const r=Math.PI/180, ca=Math.cos(ori.a*r), sa=Math.sin(ori.a*r), cb=Math.cos(ori.b*r), sb=Math.sin(ori.b*r), cg=Math.cos(ori.g*r), sg=Math.sin(ori.g*r);
+  const vx=-ca*sg-sa*sb*cg, vy=-sa*sg+ca*sb*cg;
+  return (Math.atan2(vx,vy)*180/Math.PI+360)%360;
+}
+let ultimaVoz=0, ultimoTexto='';
 function decir(t, ya){
   if(!('speechSynthesis' in window)) return;
-  const n=Date.now(); if(!ya && n-ultimaVoz<4500) return; ultimaVoz=n;
+  const n=Date.now(); if(!ya && (n-ultimaVoz<4500 || (t===ultimoTexto && n-ultimaVoz<9000))) return;
+  ultimaVoz=n; ultimoTexto=t;
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(t); u.lang='es-419'; u.rate=1.05; speechSynthesis.speak(u);
 }
 async function pantallaEncendida(on){
-  try{
-    if(on && 'wakeLock' in navigator) wake = await navigator.wakeLock.request('screen');
-    if(!on && wake){ await wake.release(); wake=null; }
-  }catch(_){}
+  try{ if(on && 'wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); if(!on && wake){ await wake.release(); wake=null; } }catch(_){}
 }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible' && cap.activa) pantallaEncendida(true); });
 
-// ---------- Cámara y análisis de imagen ----------
+// ---------- Cámara y análisis ----------
 const vid = $('#vid');
-const AW=128, AH=96;                         // miniatura para medir avance
+const AW=128, AH=96;
 const cA=document.createElement('canvas'); cA.width=AW; cA.height=AH; const xA=cA.getContext('2d',{willReadFrequently:true});
 const cS=document.createElement('canvas'); cS.width=240; cS.height=180; const xS=cS.getContext('2d',{willReadFrequently:true});
 const cF=document.createElement('canvas'); const xF=cF.getContext('2d');
 let stream=null;
-const cap = {activa:false, pausa:false, idx:0, n:0, ref:null, prev:null, prevT:0, lastShot:0, vel:0, nit:[], ocupado:false, quieto:0, timer:null};
+const cap = {activa:false};
 
 function grises(){
   xA.drawImage(vid,0,0,AW,AH);
@@ -166,11 +299,11 @@ function grises(){
 function perfiles(g){
   const col=new Float32Array(AW), row=new Float32Array(AH);
   for(let y=0;y<AH;y++) for(let x=0;x<AW;x++){ const v=g[y*AW+x]; col[x]+=v; row[y]+=v; }
-  const norm=a=>{let m=0;for(const v of a)m+=v;m/=a.length;for(let i=0;i<a.length;i++)a[i]-=m;return a;};
+  const nm=a=>{let m=0;for(const v of a)m+=v;m/=a.length;for(let i=0;i<a.length;i++)a[i]-=m;return a;};
   for(let x=0;x<AW;x++) col[x]/=AH; for(let y=0;y<AH;y++) row[y]/=AW;
-  return {col:norm(col), row:norm(row), g};
+  return {col:nm(col), row:nm(row), g};
 }
-function desplazamiento(a,b){         // mejor corrimiento entre dos perfiles, en fracción del ancho
+function desplazamiento(a,b){
   const n=a.length, max=Math.floor(n*0.45); let best=0, bestE=Infinity;
   for(let s=-max;s<=max;s++){
     let e=0,c=0;
@@ -180,146 +313,344 @@ function desplazamiento(a,b){         // mejor corrimiento entre dos perfiles, e
   return Math.abs(best)/n;
 }
 function diferencia(g1,g2){ let s=0; for(let i=0;i<g1.length;i+=3) s+=Math.abs(g1[i]-g2[i]); return s/(g1.length/3); }
-function nitidez(){                    // varianza del laplaciano en el centro de la imagen
+function nitidez(){
   const vw=vid.videoWidth, vh=vid.videoHeight, sw=vw/2.5, sh=vh/2.5;
   xS.drawImage(vid,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,240,180);
-  const d=xS.getImageData(0,0,240,180).data, W=240, H=180, g=new Float32Array(W*H);
+  const d=xS.getImageData(0,0,240,180).data, W=240, H_=180, g=new Float32Array(W*H_);
   for(let i=0,j=0;i<g.length;i++,j+=4) g[i]=d[j]*.299+d[j+1]*.587+d[j+2]*.114;
   let m=0,m2=0,c=0;
-  for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){
-    const i=y*W+x, l=4*g[i]-g[i-1]-g[i+1]-g[i-W]-g[i+W]; m+=l; m2+=l*l; c++;
-  }
+  for(let y=1;y<H_-1;y++) for(let x=1;x<W-1;x++){ const i=y*W+x, l=4*g[i]-g[i-1]-g[i+1]-g[i-W]-g[i+W]; m+=l; m2+=l*l; c++; }
   m/=c; return m2/c-m*m;
 }
-
 async function abrirCamara(){
   if(stream) return;
-  stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:3840}, height:{ideal:2160}, frameRate:{ideal:30}}});
+  const alta = CFG.maxLado>1920;
+  stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:alta?3840:1920}, height:{ideal:alta?2160:1080}, frameRate:{ideal:30}}});
   vid.srcObject = stream;
   await vid.play().catch(()=>{});
   await new Promise(r => vid.videoWidth ? r() : vid.addEventListener('loadedmetadata', r, {once:true}));
+  const s = stream.getVideoTracks()[0]?.getSettings?.() || {};
+  cap.camara = {ancho:s.width||vid.videoWidth, alto:s.height||vid.videoHeight, agente:navigator.userAgent};
 }
 function cerrarCamara(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; vid.srcObject=null; } }
-
-async function iniciar(i){
-  const p = PASADAS[i];
-  go('captura');
-  $('#capTitulo').textContent = `${i+1}. ${p.t}`;
-  $('#capInst').textContent = p.i;
-  msg('Preparando cámara…');
-  Object.assign(cap,{activa:true,pausa:false,idx:i,ref:null,prev:null,prevT:0,lastShot:0,vel:0,nit:[],quieto:Date.now()});
-  cap.n = await contar(p.id);
-  $('#capN').textContent = cap.n;
-  $('#btnPausa').textContent = 'Pausar';
-  const z = p.up ? [95,118] : [78,102];                 // zona de inclinación ideal (beta)
+function msg(t, cls){ const e=$('#capMsg'); e.textContent=t; e.className='msg'+(cls?' '+cls:''); }
+function pintarZona(b){
+  const z=BANDAS[b].zona;
   $('#lvZone').style.top = (100-((z[1]-45)/90*100))+'%';
   $('#lvZone').style.height = ((z[1]-z[0])/90*100)+'%';
-  cap.zona = z;
-  try{
-    await pedirSensores();
-    await abrirCamara();
-  }catch(err){
-    msg('No se pudo abrir la cámara. Revisa los permisos del navegador.','bad');
-    return;
-  }
-  pantallaEncendida(true);
-  msg('Listo. Camina despacio.');
-  decir(`Pasada ${i+1}. ${p.t}. ${p.i} Empieza a caminar despacio.`, true);
-  bucle();
 }
-
-function msg(t, cls){ const e=$('#capMsg'); e.textContent=t; e.className='msg'+(cls?' '+cls:''); }
-
-function nivel(){
+function inclinacion(b){                     // aviso si el celular no está en la banda pedida
   if(ori.b==null) return null;
-  const b=Math.max(45,Math.min(135,ori.b));
-  $('#lvDot').style.top = (100-((b-45)/90*100))+'%';
-  if(ori.b < cap.zona[0]-8) return 'Sube un poco el celular';
-  if(ori.b > cap.zona[1]+8) return 'Baja un poco el celular';
+  $('#lvDot').style.top = (100-((Math.max(45,Math.min(135,ori.b))-45)/90*100))+'%';
+  pintarZona(b);
+  const z=BANDAS[b].zona;
+  if(ori.b < z[0]-4) return 'Sube un poco el celular';
+  if(ori.b > z[1]+4) return 'Baja un poco el celular';
   return null;
 }
 
-async function bucle(){
+// Análisis común de cada cuadro
+function analizar(){
+  const now=Date.now(), f=perfiles(grises()), sh=nitidez();
+  cap.nit.push(sh); if(cap.nit.length>40) cap.nit.shift();
+  const med=[...cap.nit].sort((a,b)=>a-b)[Math.floor(cap.nit.length*0.6)] || sh;
+  const nitida = sh >= med*0.7;
+  $('#capQ').className='q '+(sh>=med*0.85?'good':nitida?'mid':'bad');
+  if(cap.prev){
+    const d=Math.max(desplazamiento(cap.prev.col,f.col), desplazamiento(cap.prev.row,f.row));
+    cap.vel = cap.vel*0.6 + (d/(((now-cap.prevT)/1000)||.13))*0.4;
+  }
+  cap.prev=f; cap.prevT=now;
+  const rapido = cap.vel>0.55 || giro>70;
+  const sp=$('#capSpd'); sp.style.width=Math.min(100,cap.vel/0.55*70)+'%'; sp.className=rapido?'fast':'';
+  let avance=1, cambio=255;
+  if(cap.ref){ avance=Math.max(desplazamiento(cap.ref.col,f.col), desplazamiento(cap.ref.row,f.row)); cambio=diferencia(cap.ref.g,f.g); }
+  const quieto = cap.vel<0.12 && giro<15;
+  if(quieto){ cap.firme ||= now; } else cap.firme=0;
+  return {now,f,sh,nitida,rapido,avance,cambio,firmeMs:cap.firme?now-cap.firme:0};
+}
+
+function prepararCaptura(titulo, inst){
+  go('captura');
+  $('#capTitulo').textContent = titulo;
+  $('#capInst').textContent = inst;
+  $('#btnPausa').textContent = 'Pausar';
+  $('#btnLlegue').hidden = true;
+  $('#capGiro').hidden = true;
+  $('#capTira').innerHTML = '';
+  msg('Preparando cámara…');
+  Object.assign(cap,{activa:true,pausa:false,ref:null,prev:null,prevT:0,lastShot:0,vel:0,nit:[],ocupado:false,quieto:Date.now(),firme:0});
+}
+async function arrancar(saludo){
+  try{ await pedirSensores(); await abrirCamara(); }
+  catch(err){ msg('No se pudo abrir la cámara. Revisa los permisos del navegador.','bad'); return false; }
+  pantallaEncendida(true);
+  decir(saludo, true);
+  bucle();
+  return true;
+}
+function bucle(){
   if(!cap.activa) return;
   cap.timer = setTimeout(bucle, 130);
   if(cap.pausa || cap.ocupado || !vid.videoWidth) return;
-  const now = Date.now();
-  const f = perfiles(grises());
-  const sh = nitidez();
-  cap.nit.push(sh); if(cap.nit.length>40) cap.nit.shift();
-  const med = [...cap.nit].sort((a,b)=>a-b)[Math.floor(cap.nit.length*0.6)] || sh;
-  const nitida = sh >= med*0.7;
-  const q=$('#capQ'); q.className='q '+(sh>=med*0.85?'good':nitida?'mid':'bad');
-
-  // velocidad: cuánto se movió la imagen desde el último análisis
-  if(cap.prev){
-    const d = Math.max(desplazamiento(cap.prev.col,f.col), desplazamiento(cap.prev.row,f.row));
-    const dt = (now-cap.prevT)/1000 || .13;
-    cap.vel = cap.vel*0.6 + (d/dt)*0.4;
-  }
-  cap.prev=f; cap.prevT=now;
-  const rapido = cap.vel > 0.55 || giro > 70;
-  const sp=$('#capSpd'); sp.style.width=Math.min(100,cap.vel/0.55*70)+'%'; sp.className=rapido?'fast':'';
-
-  // avance respecto de la última foto tomada
-  let avance = 1, cambio = 255;
-  if(cap.ref){
-    avance = Math.max(desplazamiento(cap.ref.col,f.col), desplazamiento(cap.ref.row,f.row));
-    cambio = diferencia(cap.ref.g,f.g);
-  }
-  const movido = avance>0.04 || cambio>10;
-  if(movido) cap.quieto = now;
-
-  const aviso = nivel();
-  if(rapido){ msg('Más despacio','bad'); decir('Más despacio'); }
-  else if(!nitida){ msg('Sostén firme el celular','warn'); }
-  else if(aviso){ msg(aviso,'warn'); decir(aviso); }
-  else if(now-cap.quieto > 8000){ msg('Avanza un paso','warn'); decir('Avanza un paso'); }
-  else msg('Bien, sigue así');
-
-  const toca = !cap.ref || avance>=CFG.avance || cambio>=28 || (movido && now-cap.lastShot>CFG.maxMs);
-  if(toca && nitida && !rapido && now-cap.lastShot>=CFG.minMs) await disparar(f, sh);
+  (cap.modo==='est' ? pasoEstacion : pasoContinuo)();
 }
 
-async function disparar(f, sh){
+// ---------- Preguntas guiadas durante la captura ----------
+const respuestas = JSON.parse(localStorage.getItem('pxp-resp')||'[]');
+const vacio = id => !String(localStorage.getItem('pxp-'+id)||'').trim();
+function preguntar({id, txt, ayuda='', ops=null, medida=false, campo=null, estacion=null}){
+  return new Promise(res=>{
+    if(!cap.activa) return res(null);
+    cap.pausa=true;
+    $('#preg').hidden=false; $('#pregTxt').textContent=txt; $('#pregAyuda').textContent=ayuda;
+    $('#pregOps').innerHTML = ops ? ops.map(o=>`<button class="btn" data-v="${esc(o)}">${esc(o)}</button>`).join('') : '';
+    $('#pregOps').hidden=!ops; $('#pregIn').hidden=!medida; $('#pregVal').value='';
+    decir(txt+(ayuda?'. '+ayuda:''), true);
+    const onOps=e=>{ const b=e.target.closest('[data-v]'); if(b) fin(b.dataset.v); };
+    const onOk=()=>{ const v=parseFloat($('#pregVal').value.replace(',','.')); if(isFinite(v)&&v>0) fin(v); else toast('Escribe la medida en metros, por ejemplo 2,10'); };
+    const onNo=()=>fin(null);
+    function fin(v){
+      $('#preg').hidden=true;
+      $('#pregOps').removeEventListener('click',onOps); $('#pregOk').removeEventListener('click',onOk); $('#pregNo').removeEventListener('click',onNo);
+      cap.pausa=false; cap.firme=0;
+      if(v!=null && v!==''){
+        respuestas.push({id, estacion, valor:v, t:new Date().toISOString()});
+        localStorage.setItem('pxp-resp',JSON.stringify(respuestas));
+        if(campo){ $('#'+campo).value=String(v).replace('.',','); localStorage.setItem('pxp-'+campo,$('#'+campo).value); }
+      }
+      res(v);
+    }
+    $('#pregOps').addEventListener('click',onOps); $('#pregOk').addEventListener('click',onOk); $('#pregNo').addEventListener('click',onNo);
+  });
+}
+
+// ---------- Modo estaciones ----------
+async function iniciarLinea(i){
+  const lin=LINEAS[i], E=estaciones(lin);
+  H = await hechas();
+  const k = Math.max(0, E.lista.findIndex(e=>!estLista(H,lin,e)));
+  prepararCaptura(lin.n, lin.txt);
+  Object.assign(cap,{modo:'est', lin, E, k, toma:0, fase:'toma', ref0:null, avisada:-1});
+  cap.n = await req(store('readonly').count());
+  $('#capN').textContent = cap.n;
+  $('#capPasosT').textContent = 'pasos';
+  pintarTira();
+  if(!await arrancar(`${lin.n}. ${lin.txt} Párate en la estación ${E.lista[k].id}, a ${Math.round(E.lista[k].d)} metros del inicio.`)) return;
+  // Medidas que hacen falta para ubicar las estaciones: se piden en el sitio.
+  if(lin.id==='der' && vacio('m_vder')) await preguntar({id:'ancho_acera_der', txt:'Mide con la cinta el ancho de la acera donde estás', ayuda:'Desde el borde de la calle hasta la pared.', medida:true, campo:'m_vder'});
+  if(lin.id==='izq' && vacio('m_vizq')) await preguntar({id:'ancho_acera_izq', txt:'Mide con la cinta el ancho de esta acera', ayuda:'Desde el borde de la calle hasta la pared.', medida:true, campo:'m_vizq'});
+  if(vacio('m_calzada')) await preguntar({id:'ancho_calzada', txt:'Mide el ancho de la calzada, de bordillo a bordillo', ayuda:'Solo si no pasan autos. Si no puedes, toca No sé.', medida:true, campo:'m_calzada'});
+  cap.E = estaciones(lin);
+  cap.avisada = -1;
+}
+const tomasDe = lin => [CALIBRA, ...lin.tomas];
+function pintarTira(){
+  const lin=cap.lin, E=cap.E;
+  $('#capTira').innerHTML = E.lista.map(e=>`<i class="${e.k===cap.k?'aqui':estLista(H,lin,e)?'ok':''}"></i>`).join('');
+  const e=E.lista[cap.k], t=tomasDe(lin);
+  $('#capTitulo').textContent = `${lin.n} · estación ${e.id} · ${Math.round(e.d)} m`;
+  $('#capInst').textContent = cap.fase==='mover' ? `Avanza unos ${E.pasos} pasos hasta la estación ${E.lista[cap.k+1]?.id||''}.` : `Toma ${cap.toma+1} de ${t.length}: ${t[cap.toma].t}.`;
+}
+function pasoEstacion(){
+  if(cap.fase!=='toma' && cap.fase!=='mover') return;
+  const a = analizar(), lin=cap.lin, t=tomasDe(lin);
+  if(cap.fase==='mover'){
+    const dados = pasos-cap.pasos0, E=cap.E;
+    $('#capPasos').textContent = `${Math.min(dados,E.pasos)}/${E.pasos}`;
+    $('#capGiro').hidden = true;
+    msg(`Avanza ${E.pasos} pasos`, '');
+    if(dados>=E.pasos) siguienteEstacion();
+    return;
+  }
+  const toma=t[cap.toma];
+  if(cap.avisada!==cap.toma){ cap.avisada=cap.toma; pintarTira(); decir(toma.t, true); }
+  const hdg = rumboCamara();
+  let alineado=true, delta=0;
+  if(!toma.cal && hdg!=null && cap.ref0!=null){
+    delta = norm180(toma.rel - norm180(hdg-cap.ref0));
+    alineado = Math.abs(delta) < 14;
+    const g=$('#capGiro'); g.hidden=false; g.style.transform=`rotate(${Math.max(-120,Math.min(120,delta))}deg)`; g.classList.toggle('ok',alineado);
+  } else {
+    $('#capGiro').hidden = true;
+    if(!toma.cal && hdg==null) alineado = !cap.ref || a.cambio>18 || a.avance>0.25;   // sin brújula: basta con que la imagen cambie
+  }
+  const inc = inclinacion(toma.b);
+  $('#capPasos').textContent='–';
+  if(a.rapido){ msg('Más despacio','bad'); decir('Más despacio'); return; }
+  if(!alineado){ const txt = delta>0?'Gira a tu derecha':'Gira a tu izquierda'; msg(hdg==null?toma.t:txt,'warn'); return; }
+  if(inc){ msg(inc,'warn'); decir(inc); return; }
+  if(a.firmeMs<500 || !a.nitida){ msg('Quieto un momento…'); return; }
+  if(a.now-cap.lastShot<700) return;
+  disparar(a, {estacion:cap.E.lista[cap.k], toma, hdg}).then(ok=>{
+    if(!ok) return;
+    if(toma.cal) cap.ref0 = hdg;
+    cap.toma++;
+    if(cap.toma>=t.length) terminarEstacion(); else pintarTira();
+  });
+}
+async function terminarEstacion(){
+  const E=cap.E, e=E.lista[cap.k];
+  (H[e.id] ||= new Set());
+  cap.fase='pregunta';
+  // Preguntas que solo la persona en el sitio puede responder
+  if(cap.lin.id!=='cen' && cap.k%4===0){
+    await preguntar({id:'pisos_enfrente', estacion:e.id, txt:'¿Cuántos pisos tiene el edificio que tienes enfrente?', ayuda:'Cuenta desde la planta baja, incluida la terraza techada.', ops:['1','2','3','4','5','6','7','8+']});
+    await preguntar({id:'material_enfrente', estacion:e.id, txt:'¿Qué material domina en esa fachada?', ops:['Pintura lisa','Ladrillo','Cerámica','Vidrio','Piedra','Madera','Metal','Mixto']});
+  }
+  if(cap.k===0 && vacio('m_puerta')) await preguntar({id:'alto_puerta', estacion:e.id, txt:'Mide el alto de la puerta más cercana', ayuda:'Del piso al marco de arriba. Nos da la escala real del modelo.', medida:true, campo:'m_puerta'});
+  if(cap.k===0 && vacio('m_persona')) await preguntar({id:'estatura_referencia', estacion:e.id, txt:'Si te acompaña alguien, ¿cuánto mide?', ayuda:'Lo usaremos como referencia de altura en las fotos de escala.', medida:true, campo:'m_persona'});
+  if(!cap.activa) return;
+  if(cap.k>=E.n-1){
+    decir(`${cap.lin.n} terminada. Toca Terminar.`, true);
+    msg(`${cap.lin.n} completa`, '');
+    cap.fase='fin'; cap.pausa=true;
+    return;
+  }
+  cap.fase='mover'; cap.pasos0=pasos; cap.ref=null;
+  $('#btnLlegue').hidden=false;
+  pintarTira();
+  decir(`Listo. Avanza ${E.pasos} pasos hasta la estación ${E.lista[cap.k+1].id}.`, true);
+}
+function siguienteEstacion(){
+  cap.k++; cap.toma=0; cap.fase='toma'; cap.avisada=-1; cap.ref0=null; cap.firme=0;
+  $('#btnLlegue').hidden=true;
+  navigator.vibrate?.([40,60,40]);
+  pintarTira();
+}
+$('#btnLlegue').addEventListener('click', () => { if(cap.fase==='mover') siguienteEstacion(); });
+
+// ---------- Modo caminando ----------
+async function iniciarPasada(i){
+  const p=PASADAS[i];
+  prepararCaptura(p.t, p.i);
+  Object.assign(cap,{modo:'cont', idx:i});
+  cap.n = await contar(p.id);
+  $('#capN').textContent = cap.n;
+  $('#capPasosT').textContent = 'velocidad';
+  $('#capPasos').textContent = '';
+  pintarZona('medio');
+  await arrancar(`${p.t}. ${p.i}`);
+}
+function pasoContinuo(){
+  const a=analizar(), p=PASADAS[cap.idx];
+  const movido = a.avance>0.04 || a.cambio>10;
+  if(movido) cap.quieto=a.now;
+  const inc = ori.b!=null && (ori.b<40 || ori.b>140) ? 'Endereza el celular' : null;
+  if(ori.b!=null) $('#lvDot').style.top = (100-((Math.max(45,Math.min(135,ori.b))-45)/90*100))+'%';
+  if(a.rapido){ msg('Más despacio','bad'); decir('Más despacio'); }
+  else if(!a.nitida) msg('Sostén firme el celular','warn');
+  else if(inc){ msg(inc,'warn'); decir(inc); }
+  else if(a.now-cap.quieto>8000){ msg('Avanza un paso o apunta a otro detalle','warn'); decir('Avanza un paso'); }
+  else msg('Bien, sigue así');
+  const toca = !cap.ref || a.avance>=CFG.avance || a.cambio>=28 || (movido && a.now-cap.lastShot>CFG.maxMs);
+  if(toca && a.nitida && !a.rapido && a.now-cap.lastShot>=CFG.minMs){
+    disparar(a, null).then(ok=>{ if(ok && cap.n===p.m) decir('Buen trabajo. Ya tienes suficientes fotos en esta pasada.', true); });
+  }
+}
+
+// ---------- Disparo y guardado ----------
+async function disparar(a, est){
   cap.ocupado = true;
   try{
-    const w=vid.videoWidth, h=vid.videoHeight;
+    const vw=vid.videoWidth, vh=vid.videoHeight, k=Math.min(1, CFG.maxLado/Math.max(vw,vh));
+    const w=Math.round(vw*k), h=Math.round(vh*k);
     if(cF.width!==w||cF.height!==h){ cF.width=w; cF.height=h; }
     xF.drawImage(vid,0,0,w,h);
     const blob = await new Promise(r=>cF.toBlob(r,'image/jpeg',CFG.calidad));
     if(!blob) throw new Error('sin imagen');
-    const p = PASADAS[cap.idx];
-    await req(store('readwrite').add({
-      pasada:p.id, orden:cap.n+1, t:new Date().toISOString(), w, h, nitidez:Math.round(sh),
-      lat:gps?.lat??null, lon:gps?.lon??null, precision:gps?.acc??null, alt:gps?.alt??null,
-      rumbo:ori.a, inclinacion:ori.b, giroLateral:ori.g, blob
-    }));
-    cap.ref=f; cap.lastShot=Date.now(); cap.n++;
+    const gpsOk = gps && Date.now()-gps.t<15000, ps = gpsOk ? posicion(gps) : null;
+    const rec = {
+      t:new Date().toISOString(), w, h, nitidez:Math.round(a.sh), banda:bandaDe(ori.b),
+      inclinacion:ori.b, giroLateral:ori.g, alpha:ori.a, brujula:ori.brujula??null,
+      lat:gpsOk?gps.lat:null, lon:gpsOk?gps.lon:null, precision:gpsOk?gps.acc:null, alt:gpsOk?gps.alt:null,
+      gps_dist_m: ps?+ps.d.toFixed(1):null, gps_lateral_m: ps?+ps.lat.toFixed(1):null, camara:cap.camara, blob
+    };
+    if(est){
+      Object.assign(rec,{pasada:'est-'+cap.lin.id, linea:cap.lin.id, estacion:est.estacion.id, toma:est.toma.id,
+        x_m:est.estacion.d, y_m:est.estacion.lat, giro_objetivo:est.toma.rel,
+        giro_medido: est.hdg!=null && cap.ref0!=null ? +norm180(est.hdg-cap.ref0).toFixed(1) : null, orden:cap.n+1});
+    } else {
+      rec.pasada = PASADAS[cap.idx].id; rec.orden = cap.n+1;
+    }
+    rec.id = await req(store('readwrite').add(rec));
+    if(est) (H[est.estacion.id] ||= new Set()).add(est.toma.id);
+    cap.ref=a.f; cap.lastShot=Date.now(); cap.n++;
     $('#capN').textContent=cap.n;
     const fl=$('#flash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
     navigator.vibrate?.(25);
-    if(cap.n===p.m) decir('Buen trabajo. Ya tienes suficientes fotos en esta pasada. Termina cuando llegues al final.', true);
+    subir();
+    return true;
   }catch(err){
     msg('No se pudo guardar la foto. ¿Hay espacio libre?','bad');
+    return false;
   }finally{ cap.ocupado=false; }
 }
 
 $('#btnPausa').addEventListener('click', () => {
+  if(cap.fase==='fin') return;
   cap.pausa=!cap.pausa;
   $('#btnPausa').textContent = cap.pausa?'Seguir':'Pausar';
   msg(cap.pausa?'En pausa':'Bien, sigue así', cap.pausa?'warn':'');
   if(!cap.pausa){ cap.ref=null; cap.quieto=Date.now(); }
 });
 $('#btnFin').addEventListener('click', () => {
+  $('#preg').hidden=true;
   cap.activa=false; clearTimeout(cap.timer);
   cerrarCamara(); pantallaEncendida(false);
-  decir(`Pasada terminada con ${cap.n} fotos.`, true);
-  toast(`Pasada ${cap.idx+1} guardada: ${cap.n} fotos.`);
+  speechSynthesis?.cancel?.();
+  toast(`Guardado. Llevas ${cap.n||0} fotos en total.`);
   go('pasadas');
 });
 
-// ---------- ZIP sin compresión (las JPEG ya vienen comprimidas) ----------
+// ---------- Nombres y datos para reconstruir ----------
+// Estaciones: D05_frente-arriba_123.jpg · Caminando: le_0012_456.jpg
+const nombreFoto = r => r.estacion ? `${r.estacion}_${r.toma}_${r.id}.jpg` : `${r.pasada}_${pad(r.orden,4)}_${r.id}.jpg`;
+function infoRecorrido(){
+  const G=geom();
+  return {calle:CFG.calle, inicio:ruta.ini, final:ruta.fin, precision_inicio_m:ruta.accIni, precision_final_m:ruta.accFin,
+    respuestas,
+    largo_m:+G.L.toFixed(1), rumbo_calle_grados:+G.rumbo.toFixed(1), anchos_m:anchos(),
+    escala:{puerta_alto_m:num('m_puerta',null), persona_estatura_m:num('m_persona',null), piso_alto_m:num('m_piso',null)},
+    ejes:'x = metros desde el inicio hacia el final; y = metros a la izquierda (+) o a la derecha (-) del eje de la calle; giros en grados respecto de mirar hacia el final (+ derecha)',
+    lineas:LINEAS.map(l=>{ const E=estaciones(l); return {id:l.id, nombre:l.n, separacion_m:+E.sep.toFixed(2), estaciones:E.lista.map(e=>({id:e.id,x_m:e.d,y_m:e.lat})), tomas:tomasDe(l).map(t=>({id:t.id,giro:t.rel,banda:t.b}))}; })};
+}
+
+// ---------- Subida automática (Hostinger u otro servidor con PHP) ----------
+const subidos = new Set(JSON.parse(localStorage.getItem('pxp-subidos')||'[]'));
+let subiendo=false, errSub=0;
+function estadoSubida(){
+  const el=$('#subTxt'); if(!el) return;
+  if(!CFG.clave){ el.hidden=true; return; }
+  el.hidden=false;
+  req(store('readonly').count()).then(n=>{ el.textContent = `Subidas al servidor: ${Math.min(subidos.size,n)} de ${n}${errSub?' · sin conexión, se reintentará':''}.`; });
+}
+async function subir(){
+  if(!CFG.clave || subiendo || !navigator.onLine || !db) return;
+  subiendo=true;
+  try{
+    const ids = await req(store('readonly').getAllKeys());
+    for(const id of ids){
+      if(subidos.has(id)) continue;
+      while(cap.activa && cap.ocupado) await new Promise(r=>setTimeout(r,300));
+      const r = await req(store('readonly').get(id)); if(!r) continue;
+      const {blob, ...meta} = r; meta.archivo = nombreFoto(r);
+      const fd = new FormData();
+      fd.append('clave', CFG.clave); fd.append('sesion', CFG.sesion);
+      fd.append('meta', JSON.stringify(meta)); fd.append('foto', blob, meta.archivo);
+      fd.append('recorrido', JSON.stringify({...infoRecorrido(), observaciones:notasGuardadas()}));
+      const res = await fetch('subir.php', {method:'POST', body:fd});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      subidos.add(id); localStorage.setItem('pxp-subidos', JSON.stringify([...subidos]));
+      errSub=0; estadoSubida();
+    }
+  }catch(e){ errSub++; estadoSubida(); }
+  finally{ subiendo=false; }
+}
+setInterval(subir, 15000);
+addEventListener('online', subir);
+
+// ---------- ZIP sin compresión ----------
 const CRC = (()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
 function zip(files){
@@ -344,11 +675,11 @@ function zip(files){
 
 // ---------- Enviar ----------
 let claves=[];
-const CAMPOS=['medida','vehiculos','personas','notas'];
-const notasGuardadas = () => Object.fromEntries(CAMPOS.map(k=>[k,$('#'+k).value.trim()]));
+const CAMPOS=['m_calzada','m_vder','m_vizq','m_puerta','m_persona','m_piso','vehiculos','personas','notas'];
+const notasGuardadas = () => Object.fromEntries(['vehiculos','personas','notas'].map(k=>[k,$('#'+k).value.trim()]));
 CAMPOS.forEach(id => {
   const el=$('#'+id); el.value=localStorage.getItem('pxp-'+id)||'';
-  el.addEventListener('input',()=>localStorage.setItem('pxp-'+id,el.value));
+  el.addEventListener('input',()=>{ localStorage.setItem('pxp-'+id,el.value); if(id.startsWith('m_v')||id==='m_calzada') $('#plano').innerHTML = plano(H)+$('#plano figcaption')?.outerHTML; });
 });
 const enviados = () => JSON.parse(localStorage.getItem('pxp-enviados')||'[]');
 
@@ -358,8 +689,8 @@ async function renderEnviar(){
   let bytes = 0;
   try{ const est = await navigator.storage?.estimate?.(); bytes = est?.usage||0; }catch(_){}
   $('#envResumen').textContent = n
-    ? `Tienes ${n} fotos guardadas${bytes?` (unos ${(bytes/1e9).toFixed(1)} GB)`:''}, en ${lotes} ${lotes===1?'lote':'lotes'} de hasta ${CFG.lote} fotos.`
-    : 'Todavía no hay fotos. Vuelve a las pasadas y empieza por la primera.';
+    ? `Tienes ${n} fotos guardadas${bytes?` (unos ${(bytes/1e9).toFixed(1)} GB)`:''}, en ${lotes} ${lotes===1?'lote':'lotes'} de hasta ${CFG.lote} fotos.${CFG.clave?` Ya se subieron ${Math.min(subidos.size,n)} al servidor; los lotes sirven de respaldo.`:''}`
+    : 'Todavía no hay fotos. Vuelve al plan y empieza por el paso 1.';
   const ld=$('#lnkDrive'); ld.hidden=!CFG.drive; if(CFG.drive) ld.href=CFG.drive;
   const env = enviados();
   $('#lotes').innerHTML = Array.from({length:lotes},(_,i)=>{
@@ -368,24 +699,22 @@ async function renderEnviar(){
       <div class="acts"><button class="btn primary" data-share="${i}">Compartir</button><button class="btn ghost" data-dl="${i}">Descargar</button></div></li>`;
   }).join('');
 }
-
 async function armarLote(i){
   const ids = claves.slice(i*CFG.lote,(i+1)*CFG.lote);
   const files=[], meta=[];
   for(const id of ids){
     const r = await req(store('readonly').get(id));
     if(!r) continue;
-    const name = `${r.pasada}_${String(r.orden).padStart(4,'0')}_${r.id}.jpg`;
+    const name = nombreFoto(r);
     files.push({name, data:new Uint8Array(await r.blob.arrayBuffer())});
     const {blob, ...m} = r; meta.push({archivo:name, ...m});
   }
-  const info = {app:'Captura 3D · Profesionales X Piñas', calle:CFG.calle, inicio:CFG.inicio, fin:CFG.fin, lote:i+1, ...notasGuardadas(), fotos:meta};
-  files.push({name:`lote_${String(i+1).padStart(2,'0')}.json`, data:new TextEncoder().encode(JSON.stringify(info,null,1))});
-  const nombre = `pinas_${CFG.calle.toLowerCase().replace(/[^a-z0-9]+/g,'-')}_lote${String(i+1).padStart(2,'0')}.zip`;
+  const info = {app:'Captura 3D · Profesionales X Piñas', lote:i+1, recorrido:infoRecorrido(), observaciones:notasGuardadas(), fotos:meta};
+  files.push({name:`lote_${pad(i+1,2)}.json`, data:new TextEncoder().encode(JSON.stringify(info,null,1))});
+  const nombre = `pinas_${CFG.calle.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')}_lote${pad(i+1,2)}.zip`;
   return new File([zip(files)], nombre, {type:'application/zip'});
 }
 function marcar(i){ const e=enviados(); if(!e.includes(i)){e.push(i);localStorage.setItem('pxp-enviados',JSON.stringify(e));} }
-
 $('#lotes').addEventListener('click', async e => {
   const s=e.target.closest('[data-share]'), d=e.target.closest('[data-dl]');
   const b = s||d; if(!b) return;
@@ -393,20 +722,16 @@ $('#lotes').addEventListener('click', async e => {
   const txt=b.textContent; b.disabled=true; b.textContent='Preparando…';
   try{
     const f = await armarLote(i);
-    if(s && navigator.canShare && navigator.canShare({files:[f]})){
-      await navigator.share({files:[f], title:f.name});
-      marcar(i);
-    } else {
+    if(s && navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:f.name}); marcar(i); }
+    else {
       if(s) toast('Este navegador no permite compartir el archivo. Se descargará.');
       const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=>URL.revokeObjectURL(a.href),60000);
       marcar(i);
     }
-  }catch(err){
-    if(err && err.name!=='AbortError') toast('No se pudo preparar el lote. Intenta de nuevo.');
-  }finally{ b.disabled=false; b.textContent=txt; renderEnviar(); }
+  }catch(err){ if(err && err.name!=='AbortError') toast('No se pudo preparar el lote. Intenta de nuevo.'); }
+  finally{ b.disabled=false; b.textContent=txt; renderEnviar(); }
 });
-
 let borrarArmado=0;
 $('#btnBorrar').addEventListener('click', async () => {
   if(Date.now()-borrarArmado > 5000){
@@ -417,7 +742,7 @@ $('#btnBorrar').addEventListener('click', async () => {
   }
   borrarArmado=0;
   await req(store('readwrite').clear());
-  localStorage.removeItem('pxp-enviados');
+  localStorage.removeItem('pxp-enviados'); localStorage.removeItem('pxp-subidos'); localStorage.removeItem('pxp-resp'); respuestas.length=0; subidos.clear(); H={};
   $('#btnBorrar').textContent='Borrar todas las fotos del celular';
   toast('Fotos borradas.');
   renderEnviar();
@@ -428,5 +753,5 @@ $('#calleNombre').textContent = CFG.calle;
 $('#lnkInicio').href = mapa(CFG.inicio);
 $('#lnkFin').href = mapa(CFG.fin);
 if(!window.isSecureContext || !navigator.mediaDevices) toast('Abre esta página con https para usar la cámara.');
-openDB().catch(()=>toast('Este navegador no permite guardar fotos. Usa Chrome o Safari actualizados.'));
+openDB().then(()=>subir()).catch(()=>toast('Este navegador no permite guardar fotos. Usa Chrome o Safari actualizados.'));
 }

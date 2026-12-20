@@ -1,0 +1,5 @@
+# Las fotos no se listan ni se ejecuta nada aquí.
+Options -Indexes
+<FilesMatch "\.(php|phtml|php\d|phar|pl|py|cgi|sh)$">
+  Require all denied
+</FilesMatch>

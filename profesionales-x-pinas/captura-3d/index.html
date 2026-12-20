@@ -102,7 +102,7 @@
     <h2>Cómo sostener el celular</h2>
     <ol class="steps">
       <li><b>Vertical, a la altura del pecho.</b> Con los dos brazos firmes, como si leyeras un mensaje.</li>
-      <li><b>Pasos cortos y suaves.</b> Sin girar rápido. Si vas muy rápido, la app te avisa con voz.</li>
+      <li><b>Gira despacio cuando te lo pida.</b> Una flecha te indica hacia dónde. Al quedar en posición, la foto se toma sola.</li>
       <li><b>Sin zoom y sin tapar la cámara.</b> Limpia el lente antes de empezar.</li>
       <li><b>No toques la pantalla.</b> La app decide cuándo tomar cada foto y vibra al hacerlo.</li>
     </ol>
@@ -112,10 +112,10 @@
     <h2>Antes de salir</h2>
     <ul class="checks">
       <li>Domingo temprano o mañana nublada: poca gente, pocos autos, sin sombras duras.</li>
-      <li>Batería llena y unos 3 GB libres en el celular.</li>
+      <li>Batería llena y unos 2 GB libres en el celular.</li>
       <li>Si un auto o una persona tapa una fachada, no te detengas: sigue y, si quedó muy tapada, repite ese tramo. Las fotos repetidas ayudan a borrarlos del modelo.</li>
-      <li>Una cinta métrica: mide el ancho de una puerta o de la vereda y anótalo al final.</li>
-      <li>Alrededor de una hora para las 12 pasadas.</li>
+      <li>Una cinta métrica y, si se puede, una persona que te ayude como referencia de altura.</li>
+      <li>Entre una y dos horas para todo el plan. Puedes dejarlo y seguir otro día: el avance se guarda.</li>
     </ul>
   </section>
 
@@ -125,13 +125,51 @@
   </footer>
 </main>
 
-<!-- ============ PASADAS ============ -->
+<!-- ============ PLAN ============ -->
 <main id="pasadas" class="screen" hidden>
   <section class="band">
-    <h1 class="h1s">Las 12 pasadas</h1>
-    <p class="lead">Haz una por una, siempre del punto de inicio al punto final. Al terminar cada pasada, vuelve aquí.</p>
+    <h1 class="h1s">Plan de captura</h1>
+    <p class="lead">Sigue los pasos en orden. La app te dice dónde pararte, hacia dónde apuntar y toma cada foto sola.</p>
     <div class="total"><div class="bar"><i id="totBar"></i></div><span id="totTxt">0 fotos</span></div>
-    <ol id="lista" class="pasadas"></ol>
+    <p class="small" id="subTxt" hidden></p>
+
+    <div class="paso">
+      <h2><span class="num">1</span>Medir la calle</h2>
+      <p>Párate en el punto de inicio y toca <b>Marcar inicio aquí</b>. Camina hasta el final y toca <b>Marcar final aquí</b>. Luego mide con la cinta los anchos.</p>
+      <div class="acts"><button class="btn ghost" id="btnIni">Marcar inicio aquí</button><button class="btn ghost" id="btnFinR">Marcar final aquí</button></div>
+      <p class="gps" id="rutaTxt"></p>
+      <p class="small" id="gpsTxt" role="status" aria-live="polite"></p>
+      <div class="medidas">
+        <div><label for="m_calzada">Ancho de la calzada (m)</label><input id="m_calzada" inputmode="decimal" placeholder="7"></div>
+        <div><label for="m_vder">Ancho acera derecha (m)</label><input id="m_vder" inputmode="decimal" placeholder="2"></div>
+        <div><label for="m_vizq">Ancho acera izquierda (m)</label><input id="m_vizq" inputmode="decimal" placeholder="2"></div>
+      </div>
+    </div>
+
+    <div class="paso">
+      <h2><span class="num">2</span>Estaciones</h2>
+      <p>Cada punto es un lugar donde pararte. En cada uno la app te pide girar y apuntar al frente, arriba, abajo y en diagonal. Entre punto y punto, avanza los pasos que te indique.</p>
+      <figure class="plano" id="plano" aria-label="Mapa de estaciones de la calle"></figure>
+      <ul id="lineas" class="pasadas lineas"></ul>
+    </div>
+
+    <div class="paso">
+      <h2><span class="num">3</span>Detalles caminando</h2>
+      <p>Aquí caminas despacio y la app dispara sola cuando la imagen avanzó lo suficiente.</p>
+      <ol id="lista" class="pasadas"></ol>
+    </div>
+
+    <div class="paso">
+      <h2><span class="num">4</span>Medidas de escala</h2>
+      <p>Sirven para que el modelo tenga el tamaño real. Mide con la cinta y anota.</p>
+      <div class="medidas">
+        <div><label for="m_puerta">Alto de una puerta (m)</label><input id="m_puerta" inputmode="decimal" placeholder="2,10"></div>
+        <div><label for="m_persona">Estatura de la persona de referencia (m)</label><input id="m_persona" inputmode="decimal" placeholder="1,70"></div>
+        <div><label for="m_piso">Alto de un piso, si lo sabes (m)</label><input id="m_piso" inputmode="decimal" placeholder="3"></div>
+      </div>
+      <p class="small">Haz también la pasada "Referencias de escala" del paso 3.</p>
+    </div>
+
     <div class="cta"><button class="btn primary" data-go="enviar">Enviar fotos</button></div>
   </section>
 </main>
@@ -143,19 +181,29 @@
   <div class="hud top">
     <p class="pname" id="capTitulo">Pasada</p>
     <p class="pinst" id="capInst"></p>
+    <div class="tira" id="capTira" aria-hidden="true"></div>
   </div>
   <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="giro" id="capGiro" aria-hidden="true" hidden><svg viewBox="0 0 100 100"><path d="M50 8l26 34H60v50H40V42H24z" fill="currentColor"/></svg></div>
   <div class="level" aria-hidden="true"><div class="zone" id="lvZone"></div><div class="dot" id="lvDot"></div></div>
+  <div class="preg" id="preg" hidden role="dialog" aria-modal="true" aria-labelledby="pregTxt">
+    <p class="pq" id="pregTxt"></p>
+    <p class="small" id="pregAyuda"></p>
+    <div class="pops" id="pregOps"></div>
+    <div class="pin" id="pregIn" hidden><input id="pregVal" inputmode="decimal" placeholder="Ej.: 2,10"><span>m</span><button class="btn primary" id="pregOk">Listo</button></div>
+    <button class="btn ghost light" id="pregNo">No sé / saltar</button>
+  </div>
   <div class="hud bottom">
     <p class="msg" id="capMsg" role="status" aria-live="polite">Preparando cámara…</p>
     <div class="stats">
       <div><b id="capN">0</b><span>fotos</span></div>
       <div><span class="q" id="capQ"></span><span id="capQt">nitidez</span></div>
-      <div><span class="spd"><i id="capSpd"></i></span><span>velocidad</span></div>
+      <div><b id="capPasos">–</b><span id="capPasosT">velocidad</span><span class="spd"><i id="capSpd"></i></span></div>
     </div>
     <div class="row">
       <button class="btn ghost light" id="btnPausa">Pausar</button>
-      <button class="btn primary" id="btnFin">Terminar pasada</button>
+      <button class="btn ghost light" id="btnLlegue" hidden>Ya llegué</button>
+      <button class="btn primary" id="btnFin">Terminar</button>
     </div>
   </div>
 </main>
@@ -165,9 +213,7 @@
   <section class="band">
     <h1 class="h1s">Enviar las fotos</h1>
     <p class="lead" id="envResumen"></p>
-    <label for="medida">Medida de referencia</label>
-    <input id="medida" type="text" placeholder="Ej.: puerta de la farmacia, 1,20 m de ancho">
-    <label for="vehiculos">Vehículos que más pasan</label>
+        <label for="vehiculos">Vehículos que más pasan</label>
     <textarea id="vehiculos" rows="2" placeholder="Ej.: taxis amarillos, camionetas doble cabina, motos, buses de la cooperativa…"></textarea>
     <label for="personas">Cómo es la gente en la calle</label>
     <textarea id="personas" rows="2" placeholder="Ej.: comerciantes en los portales, estudiantes al mediodía, ropa ligera, sombreros…"></textarea>
@@ -184,7 +230,7 @@
       <button class="btn ghost" id="btnBorrar">Borrar todas las fotos del celular</button>
       <p class="small" id="borrarTxt">Hazlo solo cuando Walter confirme que recibió todo.</p>
     </div>
-    <div class="cta"><button class="btn ghost" data-go="pasadas">Volver a las pasadas</button></div>
+    <div class="cta"><button class="btn ghost" data-go="pasadas">Volver al plan</button></div>
   </section>
 </main>
 
