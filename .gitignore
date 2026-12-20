@@ -19,6 +19,7 @@
 !/FIX_NOTES.md
 !/assets/
 !/profesionales-x-pinas/
+!/.nojekyll
 !/.pi-extension/
 /.pi-extension/cli-anything/node_modules
 !/.claude-plugin/
