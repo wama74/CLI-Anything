@@ -14,6 +14,9 @@ Web app de **Profesionales X Piñas** (ONG de pineños en EE. UU.) para capturar
 - Código: repo `wama74/CLI-Anything`, rama `claude/project-thread-f2a28g`, carpeta `profesionales-x-pinas/captura-3d/` (index.html, app.js, app.css, subir.php, capturas/.htaccess).
 - Paquete para Hostinger: `/mnt/project-files/pinas-3d/captura-3d-hostinger.zip`. Para actualizar: `captura-3d-actualizacion.zip` (todo menos `subir.php`, que tiene la clave).
 
+## Requisitos de Blender
+`requisitos-captura.md` (en la carpeta de la app y en /mnt/project-files/pinas-3d/) dice qué necesita Blender para el hiperrealismo y trae el bloque ```json `plan` que **la app lee al abrir**: líneas de estaciones, recorridos en arco o vuelta (iglesia 12 puntos × 4 alturas, monumento 16 × 3, luz y cielo 360°), pasadas (detalles de la iglesia, materiales PBR con hoja blanca, pisos y bordillos, letreros, árboles, portales, escala, ambiente, noche) y preguntas (cuándo y a quién). Para cambiar lo que pide la app, se edita ese bloque y se sube el .md.
+
 ## Cómo funciona (versión actual)
 1. **Medir**: marcar inicio y final con GPS (promedio de 9 s). Anchos de calzada y aceras con cinta (la app los pregunta en el sitio si faltan).
 2. **Estaciones**: cada ~3 m en acera derecha (D01…) e izquierda (I01…), cada ~6 m en el centro (C01…, solo sin tráfico). En cada estación, 6 tomas guiadas con flecha y voz: hacia el final (calibra el giro), de frente a la acera opuesta (medio, arriba, abajo) y 2 diagonales. Dispara sola cuando el celular está en giro e inclinación correctos, quieto y nítido. Entre estaciones cuenta los pasos (botón "Ya llegué" de respaldo).
@@ -30,6 +33,8 @@ Web app de **Profesionales X Piñas** (ONG de pineños en EE. UU.) para capturar
 
 - 2026-12-25: modo sin internet (pedido de walter: en Piñas casi no hay señal). Probado en Android simulado: abre sin conexión, captura y sube al reconectar.
 
+- 2026-12-25: requisitos de Blender en markdown que manejan el plan de la app; recorridos para iglesia, monumento y cielo; bandas "muy arriba" para la torre; alto del bordillo.
+
 ## Pendientes
 - Walter debe subir a Hostinger el contenido de `captura-3d-actualizacion.zip` (no incluye `subir.php`, para no pisar la clave).
 - Confirmar que el iPhone ya no se cierra.
@@ -39,4 +44,4 @@ Web app de **Profesionales X Piñas** (ONG de pineños en EE. UU.) para capturar
 - Luego: modelo limpio, propuesta de regeneración y animación.
 
 ## Última actualización
-2026-12-25, 2:15 PM (hora de Nueva York).
+2026-12-25, 4:00 PM (hora de Nueva York).
