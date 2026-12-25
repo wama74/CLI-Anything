@@ -282,7 +282,47 @@ async function renderPlan(){
   $('#totTxt').textContent = `${total} de ~${meta} fotos`;
   $('#totBar').style.width = Math.min(100,total/meta*100)+'%';
   estadoSubida();
+  siguienteTarea(counts);
 }
+
+// ---------- Siguiente tarea: el operador solo toca Continuar ----------
+const saltadas = () => JSON.parse(localStorage.getItem('pxp-saltadas')||'[]');
+let tareaActual=null;
+function siguienteTarea(counts){
+  const sal = saltadas(), tareas = [];
+  tareas.push({k:'ini', hecho:ruta.gpsIni, tit:'Marca el inicio de la calle', txt:'Párate en el punto de inicio, a cielo abierto, y toca Continuar. Quédate quieto mientras el GPS mide.', btn:'Marcar inicio aquí'});
+  tareas.push({k:'fin', hecho:ruta.gpsFin, tit:'Marca el final de la calle', txt:'Camina hasta el punto final y toca Continuar. Quédate quieto mientras el GPS mide.', btn:'Marcar final aquí'});
+  LINEAS.forEach((l,i)=>{
+    const E=estaciones(l), ok=E.lista.filter(e=>estLista(H,l,e)).length;
+    tareas.push({k:'lin:'+l.id, i, tipo:'lin', hecho:ok>=E.n, tit:l.n, saltable:true,
+      txt:`${l.txt} ${ok?`Llevas ${ok} de ${E.n}.`:''}`.trim(), btn: ok?'Continuar':'Empezar'});
+  });
+  PASADAS.forEach((p,i)=>{
+    const opc = /opcional/i.test(p.t);
+    tareas.push({k:'pas:'+p.id, i, tipo:'pas', hecho:counts[i]>=p.m*0.6, tit:p.t, saltable:true, opcional:opc, txt:p.i, btn: counts[i]?'Continuar':'Empezar'});
+  });
+  const pend = tareas.filter(t=>!t.hecho && !sal.includes(t.k));
+  const n = tareas.length, hechas_ = tareas.filter(t=>t.hecho).length;
+  tareaActual = pend[0] || {k:'enviar', tit:'¡Captura completa!', txt: CFG.clave ? 'Conéctate a Wi-Fi y deja la app abierta: las fotos se suben solas. También puedes revisar el envío.' : 'Ahora envía las fotos por lotes.', btn:'Ver el envío'};
+  $('#sigPaso').textContent = pend.length ? `Tarea ${tareas.indexOf(tareaActual)+1} de ${n} · ${hechas_} listas${tareaActual.opcional?' · opcional':''}` : `${n} de ${n} tareas`;
+  $('#sigTit').textContent = tareaActual.tit;
+  $('#sigTxt').textContent = tareaActual.txt;
+  $('#sigBtn').textContent = tareaActual.btn;
+  $('#sigSaltar').hidden = !tareaActual.saltable;
+}
+$('#sigBtn').addEventListener('click', e => {
+  const t=tareaActual; if(!t) return;
+  if(t.k==='ini' || t.k==='fin') marcarPunto(t.k, e.currentTarget);
+  else if(t.tipo==='lin') iniciarLinea(t.i);
+  else if(t.tipo==='pas') iniciarPasada(t.i);
+  else go('enviar');
+});
+$('#sigSaltar').addEventListener('click', () => {
+  const t=tareaActual; if(!t||!t.saltable) return;
+  const s=saltadas(); s.push(t.k); localStorage.setItem('pxp-saltadas', JSON.stringify(s));
+  toast(`Saltaste "${t.tit}". Puedes hacerla después desde el plan completo.`);
+  renderPlan();
+});
 $('#lista').addEventListener('click', e => { const b=e.target.closest('[data-pas]'); if(b) iniciarPasada(+b.dataset.pas); });
 for(const id of ['#lineas','#orbitas']) $(id).addEventListener('click', e => { const b=e.target.closest('[data-lin]'); if(b) iniciarLinea(+b.dataset.lin); });
 $('#btnIni').addEventListener('click', e => marcarPunto('ini', e.currentTarget));
@@ -834,7 +874,7 @@ $('#btnBorrar').addEventListener('click', async () => {
   }
   borrarArmado=0;
   await req(store('readwrite').clear());
-  localStorage.removeItem('pxp-enviados'); localStorage.removeItem('pxp-subidos'); localStorage.removeItem('pxp-resp'); respuestas.length=0; subidos.clear(); H={};
+  localStorage.removeItem('pxp-enviados'); localStorage.removeItem('pxp-subidos'); localStorage.removeItem('pxp-resp'); localStorage.removeItem('pxp-saltadas'); respuestas.length=0; subidos.clear(); H={};
   $('#btnBorrar').textContent='Borrar todas las fotos del celular';
   toast('Fotos borradas.');
   renderEnviar();

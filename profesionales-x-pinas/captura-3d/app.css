@@ -190,3 +190,13 @@ input,textarea{display:block;width:100%;font-family:inherit;font-size:16px;line-
 .red:empty{display:none}
 .chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:14px auto}
 .chk input{width:22px;height:22px;flex:none}
+
+/* Siguiente tarea */
+.sig{background:var(--ink);color:var(--bg);border-radius:20px;padding:22px 20px;margin:8px auto 18px;display:grid;gap:10px}
+.sig h2{font-size:clamp(26px,6vw,34px);margin:0}
+.sig p{margin:0;font-size:17px;opacity:.9}
+.sigpaso{font-weight:700;color:#ff6b6f;opacity:1!important}
+.btn.big{background:var(--red);color:#fff;min-height:64px;font-size:22px;font-weight:800;border-radius:16px;margin-top:6px}
+.sig .btn.light{color:var(--bg);box-shadow:inset 0 0 0 1.5px currentColor;opacity:.8}
+.todo{margin:8px auto 0}
+.todo>summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px;list-style-position:inside}

@@ -1,6 +1,6 @@
 /* Captura 3D · trabajo sin internet.
    Guarda la app en el celular. Con señal usa la versión más reciente; sin señal (o muy débil) abre la copia guardada. */
-const V = 'captura3d-v5';
+const V = 'captura3d-v6';
 const SHELL = ['./', 'index.html', 'app.js', 'app.css', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'requisitos-captura.md'];
 
 self.addEventListener('install', e => {

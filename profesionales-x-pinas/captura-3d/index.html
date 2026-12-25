@@ -134,11 +134,20 @@
 <!-- ============ PLAN ============ -->
 <main id="pasadas" class="screen" hidden>
   <section class="band">
-    <h1 class="h1s">Plan de captura</h1>
-    <p class="lead">Sigue los pasos en orden. La app te dice dónde pararte, hacia dónde apuntar y toma cada foto sola.</p>
+    <h1 class="h1s">Captura 3D</h1>
+    <p class="lead">Solo toca <b>Continuar</b>. La app te dice qué hacer, dónde pararte y hacia dónde apuntar, y toma cada foto sola.</p>
     <div class="total"><div class="bar"><i id="totBar"></i></div><span id="totTxt">0 fotos</span></div>
     <p class="small" id="subTxt" hidden></p>
 
+    <div class="sig" id="sig">
+      <p class="sigpaso" id="sigPaso">Tarea 1</p>
+      <h2 id="sigTit">Cargando…</h2>
+      <p id="sigTxt"></p>
+      <button class="btn big" id="sigBtn">Continuar</button>
+      <button class="btn ghost light" id="sigSaltar" hidden>Saltar esta tarea</button>
+    </div>
+    <details class="todo" id="todo">
+      <summary>Ver el plan completo y las medidas</summary>
     <div class="paso">
       <h2><span class="num">1</span>Medir la calle</h2>
       <p>Párate en el punto de inicio y toca <b>Marcar inicio aquí</b>. Camina hasta el final y toca <b>Marcar final aquí</b>. Luego mide con la cinta los anchos.</p>
@@ -183,6 +192,7 @@
       <p class="small">Haz también la pasada "Referencias de escala" del paso 4. Lo que falte, la app te lo pregunta en el sitio.</p>
     </div>
 
+    </details>
     <div class="cta"><button class="btn primary" data-go="enviar">Enviar fotos</button></div>
   </section>
 </main>
