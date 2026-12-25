@@ -160,20 +160,27 @@
     </div>
 
     <div class="paso">
-      <h2><span class="num">3</span>Detalles caminando</h2>
+      <h2><span class="num">3</span>Iglesia, monumento y luz</h2>
+      <p>Aquí recorres un arco o una vuelta alrededor del elemento. En cada punto la app te pide apuntar al centro y subir o bajar el celular. La luz se toma girando en tu lugar.</p>
+      <ul id="orbitas" class="pasadas lineas"></ul>
+    </div>
+
+    <div class="paso">
+      <h2><span class="num">4</span>Detalles caminando</h2>
       <p>Aquí caminas despacio y la app dispara sola cuando la imagen avanzó lo suficiente.</p>
       <ol id="lista" class="pasadas"></ol>
     </div>
 
     <div class="paso">
-      <h2><span class="num">4</span>Medidas de escala</h2>
+      <h2><span class="num">5</span>Medidas de escala</h2>
       <p>Sirven para que el modelo tenga el tamaño real. Mide con la cinta y anota.</p>
       <div class="medidas">
+        <div><label for="m_bordillo">Alto del bordillo (m)</label><input id="m_bordillo" inputmode="decimal" placeholder="0,15"></div>
         <div><label for="m_puerta">Alto de una puerta (m)</label><input id="m_puerta" inputmode="decimal" placeholder="2,10"></div>
         <div><label for="m_persona">Estatura de la persona de referencia (m)</label><input id="m_persona" inputmode="decimal" placeholder="1,70"></div>
         <div><label for="m_piso">Alto de un piso, si lo sabes (m)</label><input id="m_piso" inputmode="decimal" placeholder="3"></div>
       </div>
-      <p class="small">Haz también la pasada "Referencias de escala" del paso 3.</p>
+      <p class="small">Haz también la pasada "Referencias de escala" del paso 4. Lo que falte, la app te lo pregunta en el sitio.</p>
     </div>
 
     <div class="cta"><button class="btn primary" data-go="enviar">Enviar fotos</button></div>

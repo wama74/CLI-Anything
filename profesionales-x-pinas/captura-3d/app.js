@@ -29,12 +29,12 @@ const CFG = {
 };
 
 // Bandas verticales según la inclinación del celular (beta: 90 = vertical)
-const BANDAS = {arriba:{zona:[102,125]}, medio:{zona:[80,100]}, abajo:{zona:[55,77]}};
-const bandaDe = b => b==null ? 'medio' : b>=101 ? 'arriba' : b<78 ? 'abajo' : 'medio';
+let BANDAS = {muyarriba:{zona:[118,140]}, arriba:{zona:[102,125]}, medio:{zona:[80,100]}, abajo:{zona:[55,77]}};
+const bandaDe = b => b==null ? 'medio' : b>=118 ? 'muyarriba' : b>=101 ? 'arriba' : b<78 ? 'abajo' : 'medio';
 
 // Líneas de estaciones. rel = giro respecto de "mirar hacia el final de la calle" (+ derecha, - izquierda).
 const CALIBRA = {id:'calle', rel:0, b:'medio', t:'Apunta hacia el final de la calle y quédate quieto', cal:1};
-const LINEAS = [
+let LINEAS = [
   {id:'der', n:'Acera derecha', L:'D', paso:3, txt:'Camina por la acera derecha, de espaldas al inicio.', tomas:[
     {id:'frente', rel:-90, b:'medio', t:'Gira a tu izquierda, de frente a la acera de enfrente'},
     {id:'frente-arriba', rel:-90, b:'arriba', t:'Sube el celular a los pisos altos de enfrente'},
@@ -56,7 +56,7 @@ const LINEAS = [
 ];
 
 // Pasadas caminando (captura continua)
-const PASADAS = [
+let PASADAS = [
   {id:'le', t:'Letreros y elementos urbanos', i:'Fotografía de frente cada letrero, señal, semáforo, poste, banca, árbol, basurero, reja y toldo. Acércate lo necesario para que se lea.', py:61, a:90, l:14, m:60},
   {id:'tx', t:'Materiales y texturas', i:'A 1 metro, recorre de frente cada material: pisos, paredes, cerámica, madera, metal, vidrio, barandas, puertas y ventanas.', py:61, a:90, l:9, m:80},
   {id:'po', t:'Portales y corredores', i:'Recorre por dentro los portales. Apunta a los lados, al techo y al piso.', py:71, a:0, m:60},
@@ -64,6 +64,44 @@ const PASADAS = [
   {id:'es', t:'Referencias de escala', i:'Extiende la cinta en la vereda y fotografíala. Luego, la persona de referencia de pie junto a una puerta y junto a un árbol, de cuerpo entero y de frente.', py:61, a:90, l:20, m:15},
   {id:'am', t:'Ambiente: autos y personas', i:'Solo como referencia para la animación. Desde una esquina, deja que pasen los autos, motos y peatones típicos. Tómalos de lejos, sin acercarte a las caras.', py:61, a:-90, l:40, m:25}
 ];
+
+let PREGUNTAS = null, PLAN_VERSION = 'interno';
+// El plan de captura sale de requisitos-captura.md (bloque ```json). Si no se puede leer, se usa el plan interno de arriba.
+async function cargarPlan(){
+  try{
+    const txt = await (await fetch('requisitos-captura.md', {cache:'no-cache'})).text();
+    const m = txt.match(/```json\s*([\s\S]*?)```/); if(!m) return;
+    const P = JSON.parse(m[1]);
+    if(P.bandas) BANDAS = Object.fromEntries(Object.entries(P.bandas).map(([k,z])=>[k,{zona:z}]));
+    const toma = t => ({id:t.id, rel:+t.giro||0, b:t.banda||'medio', t:t.texto, cal:t.calibra?1:0});
+    if(Array.isArray(P.lineas) && P.lineas.length) LINEAS = P.lineas.map(l=>({id:l.id, tipo:l.tipo||'calle', n:l.nombre, L:l.letra, paso:+l.paso_m||3,
+      puntos:+l.puntos||1, pasosOrbita:+l.pasos||0, mover:l.mover||'', txt:l.texto||'', tomas:(l.tomas||[]).map(toma)}));
+    if(Array.isArray(P.pasadas) && P.pasadas.length) PASADAS = P.pasadas.map(p=>({id:p.id, t:p.titulo, i:p.texto, m:+p.objetivo||30, ...(p.icono||{py:61,a:90})}));
+    if(Array.isArray(P.preguntas)) PREGUNTAS = P.preguntas;
+    PLAN_VERSION = P.version || 'md';
+  }catch(_){ /* sin plan externo: se queda el interno */ }
+}
+// Preguntas por defecto si el markdown no trae ninguna (equivalen a las del plan).
+const PREG_INTERNAS = [
+  {id:'ancho_acera_der', momento:'inicio', lineas:['der'], campo:'m_vder', tipo:'medida', texto:'Mide con la cinta el ancho de la acera donde estás', ayuda:'Desde el borde de la calle hasta la pared.'},
+  {id:'ancho_acera_izq', momento:'inicio', lineas:['izq'], campo:'m_vizq', tipo:'medida', texto:'Mide con la cinta el ancho de esta acera', ayuda:'Desde el borde de la calle hasta la pared.'},
+  {id:'ancho_calzada', momento:'inicio', lineas:['der','izq','cen'], campo:'m_calzada', tipo:'medida', texto:'Mide el ancho de la calzada, de bordillo a bordillo', ayuda:'Solo si no pasan autos. Si no puedes, toca No sé.'},
+  {id:'alto_puerta', momento:'primera', lineas:['der','izq'], campo:'m_puerta', tipo:'medida', texto:'Mide el alto de la puerta más cercana', ayuda:'Del piso al marco de arriba.'},
+  {id:'estatura_referencia', momento:'primera', lineas:['der'], campo:'m_persona', tipo:'medida', texto:'Si te acompaña alguien, ¿cuánto mide?', ayuda:'Referencia de altura.'},
+  {id:'pisos_enfrente', momento:'estacion', cada:4, lineas:['der','izq'], tipo:'opciones', opciones:['1','2','3','4','5','6','7','8+'], texto:'¿Cuántos pisos tiene el edificio que tienes enfrente?'},
+  {id:'material_enfrente', momento:'estacion', cada:4, lineas:['der','izq'], tipo:'opciones', opciones:['Pintura lisa','Ladrillo','Cerámica','Vidrio','Piedra','Madera','Metal','Mixto'], texto:'¿Qué material domina en esa fachada?'}
+];
+const yaRespondida = id => respuestas.some(r=>r.id===id);
+async function hacerPreguntas(momento, lin, e){
+  for(const q of (PREGUNTAS||PREG_INTERNAS)){
+    if(!cap.activa) return;
+    if(q.momento!==momento || (q.lineas && !q.lineas.includes(lin.id))) continue;
+    if(momento==='estacion' && (e.k % (q.cada||4))!==0) continue;
+    if(momento==='primera' && e.k!==0) continue;
+    if(momento!=='estacion' && (q.campo ? !vacio(q.campo) : yaRespondida(q.id))) continue;   // no repetir lo que ya se sabe
+    await preguntar({id:q.id, estacion:e?e.id:null, txt:q.texto, ayuda:q.ayuda||'', ops:q.tipo==='opciones'?q.opciones:null, medida:q.tipo==='medida', campo:q.campo||null});
+  }
+}
 
 // ---------- Utilidades ----------
 const $ = s => document.querySelector(s);
@@ -96,7 +134,8 @@ function posicion(g){                       // metros a lo largo de la calle y d
   return {d:P[0]*G.ux+P[1]*G.uy, lat:G.ux*P[1]-G.uy*P[0], acc:g.acc};
 }
 function anchos(){ return {calzada:num('m_calzada',7), der:num('m_vder',2), izq:num('m_vizq',2)}; }
-function estaciones(lin){                   // estaciones repartidas a lo largo de la calle
+function estaciones(lin){                   // estaciones repartidas a lo largo de la calle (o puntos de una vuelta)
+  if(lin.tipo==='orbita') return {n:lin.puntos, sep:null, pasos:lin.pasosOrbita, lista:Array.from({length:lin.puntos},(_,k)=>({k, id:lin.L+pad(k+1,2), d:null, lat:null}))};
   const G=geom(), n=Math.max(2, Math.round(G.L/lin.paso)+1), sep=G.L/(n-1), A=anchos();
   const lat = lin.id==='der' ? -(A.calzada/2+A.der/2) : lin.id==='izq' ? (A.calzada/2+A.izq/2) : 0;
   return {n, sep, pasos:Math.max(2,Math.round(sep/CFG.zancada)), lista:Array.from({length:n},(_,k)=>({k, id:lin.L+pad(k+1,2), d:+(k*sep).toFixed(2), lat:+lat.toFixed(2)}))};
@@ -150,7 +189,7 @@ async function hechas(){
   });
   return out;
 }
-const estLista = (h,lin,e) => { const s=h[e.id]; return s && s.size >= lin.tomas.length+1; };
+const estLista = (h,lin,e) => { const s=h[e.id]; return s && s.size >= tomasDe(lin).length; };
 
 // ---------- Dibujos ----------
 function icono(p){
@@ -184,7 +223,7 @@ function plano(h){
     `<text x="${x0}" y="108" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">Inicio</text>`+
     `<text x="${x1}" y="108" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">Final</text>`+
     `<path d="M${W/2-30} 108h60m-8-5l8 5-8 5" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`;
-  for(const lin of LINEAS){
+  for(const lin of LINEAS.filter(l=>l.tipo!=='orbita')){
     const E=estaciones(lin); let sig=true;
     for(const e of E.lista){
       const ok=estLista(h,lin,e), parcial=!ok && h[e.id];
@@ -217,14 +256,21 @@ async function renderPlan(){
   H = await hechas();
   const pl=$('#plano');
   pl.innerHTML = plano(H)+`<figcaption>Verde: estación lista. Amarillo: a medias. Rojo: la siguiente. Azul: tú, según el GPS.</figcaption>`;
-  $('#lineas').innerHTML = LINEAS.map((lin,i)=>{
-    const E=estaciones(lin), ok=E.lista.filter(e=>estLista(H,lin,e)).length;
+  const tarjeta = (lin,i) => {
+    const E=estaciones(lin), ok=E.lista.filter(e=>estLista(H,lin,e)).length, nt=tomasDe(lin).length;
+    if(lin.tipo==='orbita') return `<li class="pas"><div>
+      <h3>${esc(lin.n)} · ${E.n} ${E.n===1?'punto':'puntos'}</h3>
+      <p>${esc(lin.txt)} ${nt} fotos por punto.</p>
+      <div class="meta"><span class="n${ok===E.n?' ok':''}">${ok} de ${E.n} listos</span>
+      <button class="btn ghost" data-lin="${i}">${ok?'Continuar':'Empezar'}</button></div></div></li>`;
     return `<li class="pas${ok<E.n?' ':''}"><div>
       <h3>${esc(lin.n)} · ${E.n} estaciones cada ${E.sep.toFixed(1)} m</h3>
-      <p>${esc(lin.txt)} Entre estaciones: unos ${E.pasos} pasos. ${lin.tomas.length+1} fotos por estación.</p>
+      <p>${esc(lin.txt)} Entre estaciones: unos ${E.pasos} pasos. ${nt} fotos por estación.</p>
       <div class="meta"><span class="n${ok===E.n?' ok':''}">${ok} de ${E.n} listas</span>
-      <button class="btn ${ok<E.n && LINEAS.slice(0,i).every(l=>estaciones(l).lista.every(e=>estLista(H,l,e)))?'primary':'ghost'}" data-lin="${i}">${ok?'Continuar':'Empezar'}</button></div></div></li>`;
-  }).join('');
+      <button class="btn ${ok<E.n && LINEAS.slice(0,i).filter(l=>l.tipo!=='orbita').every(l=>estaciones(l).lista.every(e=>estLista(H,l,e)))?'primary':'ghost'}" data-lin="${i}">${ok?'Continuar':'Empezar'}</button></div></div></li>`;
+  };
+  $('#lineas').innerHTML = LINEAS.map((l,i)=>l.tipo!=='orbita'?tarjeta(l,i):'').join('');
+  $('#orbitas').innerHTML = LINEAS.map((l,i)=>l.tipo==='orbita'?tarjeta(l,i):'').join('');
   const counts = await Promise.all(PASADAS.map(p=>contar(p.id)));
   $('#lista').innerHTML = PASADAS.map((p,i)=>`
     <li class="pas">${icono(p)}<div>
@@ -232,13 +278,13 @@ async function renderPlan(){
       <div class="meta"><span class="n${counts[i]>=p.m*0.6?' ok':''}">${counts[i]} de ~${p.m} fotos</span>
       <button class="btn ghost" data-pas="${i}">${counts[i]?'Continuar':'Empezar'}</button></div></div></li>`).join('');
   const total = await req(store('readonly').count());
-  const meta = LINEAS.reduce((a,l)=>a+estaciones(l).n*(l.tomas.length+1),0) + PASADAS.reduce((a,p)=>a+p.m,0);
+  const meta = LINEAS.reduce((a,l)=>a+estaciones(l).n*tomasDe(l).length,0) + PASADAS.reduce((a,p)=>a+p.m,0);
   $('#totTxt').textContent = `${total} de ~${meta} fotos`;
   $('#totBar').style.width = Math.min(100,total/meta*100)+'%';
   estadoSubida();
 }
 $('#lista').addEventListener('click', e => { const b=e.target.closest('[data-pas]'); if(b) iniciarPasada(+b.dataset.pas); });
-$('#lineas').addEventListener('click', e => { const b=e.target.closest('[data-lin]'); if(b) iniciarLinea(+b.dataset.lin); });
+for(const id of ['#lineas','#orbitas']) $(id).addEventListener('click', e => { const b=e.target.closest('[data-lin]'); if(b) iniciarLinea(+b.dataset.lin); });
 $('#btnIni').addEventListener('click', e => marcarPunto('ini', e.currentTarget));
 $('#btnFinR').addEventListener('click', e => marcarPunto('fin', e.currentTarget));
 
@@ -439,7 +485,7 @@ function preguntar({id, txt, ayuda='', ops=null, medida=false, campo=null, estac
       if(v!=null && v!==''){
         respuestas.push({id, estacion, valor:v, t:new Date().toISOString()});
         localStorage.setItem('pxp-resp',JSON.stringify(respuestas));
-        if(campo){ $('#'+campo).value=String(v).replace('.',','); localStorage.setItem('pxp-'+campo,$('#'+campo).value); }
+        if(campo){ const val=String(v).replace('.',','); const el=$('#'+campo); if(el) el.value=val; localStorage.setItem('pxp-'+campo,val); }
       }
       res(v);
     }
@@ -458,21 +504,24 @@ async function iniciarLinea(i){
   $('#capN').textContent = cap.n;
   $('#capPasosT').textContent = 'pasos';
   pintarTira();
-  if(!await arrancar(`${lin.n}. ${lin.txt} Párate en la estación ${E.lista[k].id}, a ${Math.round(E.lista[k].d)} metros del inicio.`)) return;
-  // Medidas que hacen falta para ubicar las estaciones: se piden en el sitio.
-  if(lin.id==='der' && vacio('m_vder')) await preguntar({id:'ancho_acera_der', txt:'Mide con la cinta el ancho de la acera donde estás', ayuda:'Desde el borde de la calle hasta la pared.', medida:true, campo:'m_vder'});
-  if(lin.id==='izq' && vacio('m_vizq')) await preguntar({id:'ancho_acera_izq', txt:'Mide con la cinta el ancho de esta acera', ayuda:'Desde el borde de la calle hasta la pared.', medida:true, campo:'m_vizq'});
-  if(vacio('m_calzada')) await preguntar({id:'ancho_calzada', txt:'Mide el ancho de la calzada, de bordillo a bordillo', ayuda:'Solo si no pasan autos. Si no puedes, toca No sé.', medida:true, campo:'m_calzada'});
+  const donde = lin.tipo==='orbita' ? (E.n>1 ? `Empieza en el punto ${E.lista[k].id}.` : '') : `Párate en la estación ${E.lista[k].id}, a ${Math.round(E.lista[k].d)} metros del inicio.`;
+  if(!await arrancar(`${lin.n}. ${lin.txt} ${donde}`)) return;
+  // Medidas que hacen falta: se piden en el sitio, según requisitos-captura.md
+  await hacerPreguntas('inicio', lin, null);
   cap.E = estaciones(lin);
   cap.avisada = -1;
 }
-const tomasDe = lin => [CALIBRA, ...lin.tomas];
+const tomasDe = lin => lin.tipo==='orbita' ? lin.tomas : [CALIBRA, ...lin.tomas];
 function pintarTira(){
   const lin=cap.lin, E=cap.E;
   $('#capTira').innerHTML = E.lista.map(e=>`<i class="${e.k===cap.k?'aqui':estLista(H,lin,e)?'ok':''}"></i>`).join('');
   const e=E.lista[cap.k], t=tomasDe(lin);
-  $('#capTitulo').textContent = `${lin.n} · estación ${e.id} · ${Math.round(e.d)} m`;
-  $('#capInst').textContent = cap.fase==='mover' ? `Avanza unos ${E.pasos} pasos hasta la estación ${E.lista[cap.k+1]?.id||''}.` : `Toma ${cap.toma+1} de ${t.length}: ${t[cap.toma].t}.`;
+  $('#capTitulo').textContent = lin.tipo==='orbita' ? `${lin.n} · punto ${e.id}` : `${lin.n} · estación ${e.id} · ${Math.round(e.d)} m`;
+  $('#capInst').textContent = cap.fase==='mover' ? textoMover() : `Toma ${cap.toma+1} de ${t.length}: ${t[Math.min(cap.toma,t.length-1)].t}.`;
+}
+function textoMover(){
+  const E=cap.E, sig=E.lista[cap.k+1]?.id||'';
+  return cap.lin.tipo==='orbita' && cap.lin.mover ? `${cap.lin.mover.replace('{pasos}',E.pasos)} (punto ${sig}).` : `Avanza unos ${E.pasos} pasos hasta la estación ${sig}.`;
 }
 function pasoEstacion(){
   if(cap.fase!=='toma' && cap.fase!=='mover') return;
@@ -481,7 +530,7 @@ function pasoEstacion(){
     const dados = pasos-cap.pasos0, E=cap.E;
     $('#capPasos').textContent = `${Math.min(dados,E.pasos)}/${E.pasos}`;
     $('#capGiro').hidden = true;
-    msg(`Avanza ${E.pasos} pasos`, '');
+    msg(cap.lin.tipo==='orbita' ? `${E.pasos} pasos a tu derecha` : `Avanza ${E.pasos} pasos`, '');
     if(dados>=E.pasos) siguienteEstacion();
     return;
   }
@@ -516,12 +565,8 @@ async function terminarEstacion(){
   (H[e.id] ||= new Set());
   cap.fase='pregunta';
   // Preguntas que solo la persona en el sitio puede responder
-  if(cap.lin.id!=='cen' && cap.k%4===0){
-    await preguntar({id:'pisos_enfrente', estacion:e.id, txt:'¿Cuántos pisos tiene el edificio que tienes enfrente?', ayuda:'Cuenta desde la planta baja, incluida la terraza techada.', ops:['1','2','3','4','5','6','7','8+']});
-    await preguntar({id:'material_enfrente', estacion:e.id, txt:'¿Qué material domina en esa fachada?', ops:['Pintura lisa','Ladrillo','Cerámica','Vidrio','Piedra','Madera','Metal','Mixto']});
-  }
-  if(cap.k===0 && vacio('m_puerta')) await preguntar({id:'alto_puerta', estacion:e.id, txt:'Mide el alto de la puerta más cercana', ayuda:'Del piso al marco de arriba. Nos da la escala real del modelo.', medida:true, campo:'m_puerta'});
-  if(cap.k===0 && vacio('m_persona')) await preguntar({id:'estatura_referencia', estacion:e.id, txt:'Si te acompaña alguien, ¿cuánto mide?', ayuda:'Lo usaremos como referencia de altura en las fotos de escala.', medida:true, campo:'m_persona'});
+  await hacerPreguntas('estacion', cap.lin, e);
+  await hacerPreguntas('primera', cap.lin, e);
   if(!cap.activa) return;
   if(cap.k>=E.n-1){
     decir(`${cap.lin.n} terminada. Toca Terminar.`, true);
@@ -532,7 +577,7 @@ async function terminarEstacion(){
   cap.fase='mover'; cap.pasos0=pasos; cap.ref=null;
   $('#btnLlegue').hidden=false;
   pintarTira();
-  decir(`Listo. Avanza ${E.pasos} pasos hasta la estación ${E.lista[cap.k+1].id}.`, true);
+  decir(`Listo. ${textoMover()}`, true);
 }
 function siguienteEstacion(){
   cap.k++; cap.toma=0; cap.fase='toma'; cap.avisada=-1; cap.ref0=null; cap.firme=0;
@@ -634,9 +679,10 @@ function infoRecorrido(){
   return {calle:CFG.calle, inicio:ruta.ini, final:ruta.fin, precision_inicio_m:ruta.accIni, precision_final_m:ruta.accFin,
     respuestas,
     largo_m:+G.L.toFixed(1), rumbo_calle_grados:+G.rumbo.toFixed(1), anchos_m:anchos(),
-    escala:{puerta_alto_m:num('m_puerta',null), persona_estatura_m:num('m_persona',null), piso_alto_m:num('m_piso',null)},
+    plan_version:PLAN_VERSION,
+    escala:{bordillo_alto_m:num('m_bordillo',null), puerta_alto_m:num('m_puerta',null), persona_estatura_m:num('m_persona',null), piso_alto_m:num('m_piso',null)},
     ejes:'x = metros desde el inicio hacia el final; y = metros a la izquierda (+) o a la derecha (-) del eje de la calle; giros en grados respecto de mirar hacia el final (+ derecha)',
-    lineas:LINEAS.map(l=>{ const E=estaciones(l); return {id:l.id, nombre:l.n, separacion_m:+E.sep.toFixed(2), estaciones:E.lista.map(e=>({id:e.id,x_m:e.d,y_m:e.lat})), tomas:tomasDe(l).map(t=>({id:t.id,giro:t.rel,banda:t.b}))}; })};
+    lineas:LINEAS.map(l=>{ const E=estaciones(l); return {id:l.id, nombre:l.n, tipo:l.tipo||'calle', separacion_m:E.sep==null?null:+E.sep.toFixed(2), estaciones:E.lista.map(e=>({id:e.id,x_m:e.d,y_m:e.lat})), tomas:tomasDe(l).map(t=>({id:t.id,giro:t.rel,banda:t.b}))}; })};
 }
 
 // ---------- Subida automática (Hostinger u otro servidor con PHP) ----------
@@ -721,7 +767,7 @@ function zip(files){
 
 // ---------- Enviar ----------
 let claves=[];
-const CAMPOS=['m_calzada','m_vder','m_vizq','m_puerta','m_persona','m_piso','vehiculos','personas','notas'];
+const CAMPOS=['m_calzada','m_vder','m_vizq','m_bordillo','m_puerta','m_persona','m_piso','vehiculos','personas','notas'];
 const notasGuardadas = () => Object.fromEntries(['vehiculos','personas','notas'].map(k=>[k,$('#'+k).value.trim()]));
 CAMPOS.forEach(id => {
   const el=$('#'+id); el.value=localStorage.getItem('pxp-'+id)||'';
@@ -807,5 +853,5 @@ if(!window.isSecureContext || !navigator.mediaDevices) toast('Abre esta página 
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 { const w=$('#soloWifi'); if(w){ w.checked=soloWifi(); w.addEventListener('change',()=>{ localStorage.setItem('pxp-solowifi', w.checked?'1':'0'); subir(); }); } }
-openDB().then(()=>{ pintarRed(); subir(); }).catch(()=>toast('Este navegador no permite guardar fotos. Usa Chrome o Safari actualizados.'));
+Promise.all([openDB(), cargarPlan()]).then(()=>{ pintarRed(); subir(); }).catch(()=>toast('Este navegador no permite guardar fotos. Usa Chrome o Safari actualizados.'));
 }
