@@ -208,6 +208,7 @@ async function abrirCamara(i, extra=false){
   const opa = Number(localStorage.getItem('pxp-ig-opa') || Math.round((M.global_capture_rules.default_overlay_opacity||0.45)*100));
   $('#igOpa').value = opa; ponerModo(localStorage.getItem('pxp-ig-modo') || 'bordes');
   if(!extra) await cargarMascara(s);
+  girarHorizontal();
   await encenderCamara(extra ? '1' : (s.optics.phone_zoom_label==='0.5x' ? '0.5' : '1'));
   P.pantallaEncendida(true);
   if(!extra) P.decir(`${s.id}. ${s.instructions_es}`, true);
@@ -248,7 +249,7 @@ async function encenderCamara(lente){
 function apagarCamara(soltar=true){
   cancelAnimationFrame(C.raf);
   if(C.stream){ C.stream.getTracks().forEach(t=>t.stop()); C.stream = null; C.track = null; }
-  if(soltar){ $('#igVid').srcObject = null; P.pantallaEncendida(false); }
+  if(soltar){ $('#igVid').srcObject = null; P.pantallaEncendida(false); soltarHorizontal(); }
 }
 function ponerModo(m){
   C.modo = m; localStorage.setItem('pxp-ig-modo', m);
@@ -260,6 +261,28 @@ function aplicarOpacidad(){
   localStorage.setItem('pxp-ig-opa', Math.round(o*100));
   $('#igOverlay').style.opacity = C.modo==='fantasma' ? 0 : Math.min(1, o*1.8);
   $('#igRender').style.opacity = C.modo==='bordes' ? 0 : (C.modo==='fantasma' ? o : o*0.6);
+}
+
+// Android: pantalla completa + horizontal aunque la rotación automática esté apagada. iPhone no lo permite.
+async function girarHorizontal(){
+  if(P.IOS) return;
+  try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:'hide'}); await screen.orientation.lock('landscape'); }catch(_){}
+}
+function soltarHorizontal(){
+  try{ screen.orientation?.unlock?.(); }catch(_){}
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+}
+// Si la pantalla sigue vertical pero el celular está de lado, la rotación está bloqueada
+function revisarGiro(){
+  const vertical = innerHeight > innerWidth, lock = $('#igGiraLock');
+  if(!vertical){ lock.hidden = true; return; }
+  const deLado = ori.g!=null && Math.abs(ori.g) > 55 && Math.abs(ori.b) < 40;
+  if(deLado){
+    lock.hidden = false;
+    lock.textContent = P.IOS
+      ? 'Tu iPhone tiene bloqueada la rotación. Desliza desde la esquina de arriba a la derecha y toca el candado para quitarlo.'
+      : 'La rotación automática está apagada. Baja la barra de arriba y toca "Girar automáticamente".';
+  } else lock.hidden = true;
 }
 
 // Encaje: bordes de la cámara (Sobel, 240×180) contra la máscara de Blender, descontando el azar
@@ -292,6 +315,7 @@ function encaje(){
 
 function bucle(t){
   C.raf = requestAnimationFrame(bucle);
+  revisarGiro();
   if(C.tomando || !C.s) return;
   const s = C.s, R = M.global_capture_rules, p = pose();
   // Lecturas
@@ -520,6 +544,7 @@ $('#igExtra').addEventListener('click', () => abrirCamara(actual, true));
 $('#igGrid').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if(!b) return; actual = Number(b.dataset.i); pintar(); window.scrollTo({top:0, behavior:'smooth'}); });
 $('#igExport').addEventListener('click', exportar);
 $('#igCerrar').addEventListener('click', () => { apagarCamara(true); P.go('iglesia'); });
+$('#igGiraSalir').addEventListener('click', () => { apagarCamara(true); P.go('iglesia'); });
 $('#igShutter').addEventListener('click', () => disparar('manual'));
 $('#igOpa').addEventListener('input', aplicarOpacidad);
 document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => ponerModo(b.dataset.modo)));

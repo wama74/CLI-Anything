@@ -270,7 +270,12 @@ input,textarea{display:block;width:100%;font-family:inherit;font-size:16px;line-
 .igshutter{appearance:none;width:72px;height:72px;border-radius:50%;border:5px solid #f59e0b;background:#fff;align-self:center;cursor:pointer;flex:none}
 .igshutter:active{transform:scale(.94)}
 .igprog{color:#9fb0c8!important;text-align:center}
-.iggira{position:absolute;inset:0;background:#0b1220f2;display:none;place-items:center;text-align:center;font-size:22px;font-weight:800;padding:20px}
+.iggira{position:absolute;inset:0;background:#0b122066;display:none;place-items:center;padding:20px;z-index:5}
+.iggiracard{background:#0b1220ee;border:2px solid #ffd23f;border-radius:18px;padding:18px;max-width:320px;text-align:center;display:grid;gap:10px;justify-items:center}
+.iggiracard svg{width:64px;height:64px}
+.iggiracard p{margin:0;font-size:17px;line-height:1.35}
+.iggiracard .small{color:#ffd23f;font-weight:700;font-size:15px}
+.ighead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media (orientation:portrait){.igcam .iggira{display:grid}}
 
 /* ===== Iglesia: revisar ===== */
