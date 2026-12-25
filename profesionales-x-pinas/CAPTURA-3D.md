@@ -12,7 +12,7 @@ Web app de **Profesionales X Piñas** (ONG de pineños en EE. UU.) para capturar
 ## Dónde está
 - Publicada: https://cap3dwm.arqwama.com/ (Hostinger de walter). Para subir fotos solas: `?clave=CLAVE` (la clave está en `subir.php` del servidor).
 - Código: repo `wama74/CLI-Anything`, rama `claude/project-thread-f2a28g`, carpeta `profesionales-x-pinas/captura-3d/` (index.html, app.js, app.css, subir.php, capturas/.htaccess).
-- Paquete para Hostinger: `/mnt/project-files/pinas-3d/captura-3d-hostinger.zip`. Para actualizar, reemplazar solo los archivos que cambian (no `subir.php`, que tiene la clave).
+- Paquete para Hostinger: `/mnt/project-files/pinas-3d/captura-3d-hostinger.zip`. Para actualizar: `captura-3d-actualizacion.zip` (todo menos `subir.php`, que tiene la clave).
 
 ## Cómo funciona (versión actual)
 1. **Medir**: marcar inicio y final con GPS (promedio de 9 s). Anchos de calzada y aceras con cinta (la app los pregunta en el sitio si faltan).
@@ -20,19 +20,23 @@ Web app de **Profesionales X Piñas** (ONG de pineños en EE. UU.) para capturar
 3. **Preguntas en el sitio**: cada 4 estaciones, pisos y material de la fachada de enfrente. Alto de puerta y estatura de referencia.
 4. **Pasadas caminando**: letreros y elementos urbanos, materiales y texturas, portales, monumento y esquinas, referencias de escala, ambiente (autos y personas, solo referencia).
 5. **Datos**: fotos `D05_frente-arriba_123.jpg` con JSON: posición planificada x_m (desde el inicio) e y_m (+ izquierda), giro objetivo y medido, inclinación, GPS, respuestas y medidas. Envío por subida automática a `capturas/<fecha>/` o por lotes .zip (Drive).
-6. **Resolución**: Android 1920 px; iPhone 1280×720 de cámara y fotos de 1600 px (para evitar cierres por memoria). `?res=alta` para 4K.
+6. **Sin internet**: service worker (`sw.js`) guarda la app; abre sin conexión (también desde el ícono de inicio, recuerda `?clave`). Indicador arriba: "Con internet" / "Sin internet · todo se guarda · N por subir". Las fotos se suben solas al volver la conexión, solo cuando no se está capturando, por defecto solo con Wi-Fi (Android; en iPhone se intenta). Carpeta en el servidor por fecha de cada foto. El GPS espera hasta 60 s sin internet para marcar inicio/final.
+7. **Resolución**: Android 1920 px; iPhone 1280×720 de cámara y fotos de 1600 px (para evitar cierres por memoria). `?res=alta` para 4K.
 
 ## Historial
 - 2026-12-20: viabilidad (Street View no se puede extraer como 3D; Google 3D Tiles limitado). Se eligió la captura propia con el celular.
 - 2026-12-20: primera app (pasadas caminando), luego plan por estaciones con preguntas guiadas y subida a Hostinger.
 - 2026-12-20: walter la publicó en cap3dwm.arqwama.com. En iPhone salía "A problem repeatedly occurred" (cierre por memoria). Corregido: menos resolución y ritmo en iPhone, reutilización de memoria, cámara apagada en segundo plano y aviso de la etapa del cierre. Android sin cambios de rendimiento. Walter debía reemplazar `app.js` en el servidor.
 
+- 2026-12-25: modo sin internet (pedido de walter: en Piñas casi no hay señal). Probado en Android simulado: abre sin conexión, captura y sube al reconectar.
+
 ## Pendientes
-- Confirmar que walter subió el `app.js` nuevo y que el iPhone ya no se cierra.
+- Walter debe subir a Hostinger el contenido de `captura-3d-actualizacion.zip` (no incluye `subir.php`, para no pisar la clave).
+- Confirmar que el iPhone ya no se cierra.
 - Primera captura real del amigo en Piñas y revisión de las fotos recibidas.
 - Fase PC: quitar autos y personas (máscaras), reconstruir con COLMAP o Meshroom usando las posiciones planificadas, importar a Blender con escala real.
 - Confirmar si la gráfica de la PC de walter es NVIDIA (32 GB RAM, 8 GB de video).
 - Luego: modelo limpio, propuesta de regeneración y animación.
 
 ## Última actualización
-2026-12-20, 5:45 PM (hora de Nueva York).
+2026-12-25, 2:15 PM (hora de Nueva York).
