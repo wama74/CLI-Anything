@@ -6,6 +6,10 @@
 <title>Captura 3D · Profesionales X Piñas</title>
 <meta name="description" content="Captura automática de fotos para reconstruir en 3D una calle de Piñas.">
 <meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Captura 3D">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,6 +34,7 @@
   <a class="logo" href="#" data-go="inicio" aria-label="Profesionales por Piñas, inicio">
     <span>Profesionales</span><svg class="x" aria-hidden="true"><use href="#brushx"/></svg><span>Piñas</span>
   </a>
+  <span class="red" id="red" role="status" aria-live="polite"></span>
 </header>
 
 <!-- ============ INICIO ============ -->
@@ -113,6 +118,7 @@
     <ul class="checks">
       <li>Domingo temprano o mañana nublada: poca gente, pocos autos, sin sombras duras.</li>
       <li>Batería llena y unos 2 GB libres en el celular.</li>
+      <li><b>Funciona sin internet.</b> Abre la página una vez con señal y agrégala a la pantalla de inicio. En la calle trabaja sin conexión y, al llegar a casa con Wi-Fi, ábrela: las fotos se suben solas.</li>
       <li>Si un auto o una persona tapa una fachada, no te detengas: sigue y, si quedó muy tapada, repite ese tramo. Las fotos repetidas ayudan a borrarlos del modelo.</li>
       <li>Una cinta métrica y, si se puede, una persona que te ayude como referencia de altura.</li>
       <li>Entre una y dos horas para todo el plan. Puedes dejarlo y seguir otro día: el avance se guarda.</li>
@@ -224,6 +230,7 @@
       <li>Guarda en la carpeta que te compartió Walter. Si no aparece Drive, usa <b>Descargar</b> y súbelo luego.</li>
       <li>No uses WhatsApp: reduce la calidad de las fotos.</li>
     </ol>
+    <label class="chk"><input type="checkbox" id="soloWifi" checked> Subir solo con Wi-Fi (ahorra datos del celular)</label>
     <a class="btn ghost" id="lnkDrive" target="_blank" rel="noopener" hidden>Abrir la carpeta de Drive</a>
     <ul id="lotes" class="lotes"></ul>
     <div class="danger">

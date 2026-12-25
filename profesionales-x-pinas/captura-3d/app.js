@@ -9,14 +9,17 @@
 
 // ---------- Configuración (por URL: ?calle=...&drive=...&clave=...&res=alta) ----------
 const qs = new URLSearchParams(location.search);
+// Los parámetros del enlace se recuerdan, para que al abrir desde el ícono (sin el enlace) siga funcionando.
+for(const k of ['clave','drive','calle']){ const v=qs.get(k); if(v) try{ localStorage.setItem('pxp-cfg-'+k, v); }catch(_){} }
+const recordado = k => qs.get(k) || localStorage.getItem('pxp-cfg-'+k) || '';
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const CFG = {
-  calle: qs.get('calle') || 'Calle Sucre',
+  calle: recordado('calle') || 'Calle Sucre',
   inicio: [-3.680361, -79.683635],
   fin: [-3.680584, -79.682754],
-  drive: qs.get('drive') || '',
-  clave: qs.get('clave') || '',            // con clave, cada foto se sube a subir.php en el mismo servidor
-  sesion: (qs.get('sesion') || new Date().toISOString().slice(0,10)).replace(/[^\w-]/g,''),
+  drive: recordado('drive'),
+  clave: recordado('clave'),            // con clave, cada foto se sube a subir.php en el mismo servidor
+  sesion: (qs.get('sesion') || '').replace(/[^\w-]/g,''),   // vacío: carpeta por fecha de cada foto
   maxLado: qs.get('res')==='alta' ? 3840 : IOS ? 1600 : 1920,   // resolución liviana; menor en iPhone para no agotar memoria
   ritmo: IOS ? 220 : 130,                  // ms entre análisis de imagen
   lote: 50,
@@ -106,10 +109,14 @@ function textoRuta(){
 function marcarPunto(cual, boton){
   if(!('geolocation' in navigator)){ toast('Este celular no tiene GPS disponible en el navegador.'); return; }
   const lect=[], txt=boton.textContent; boton.disabled=true;
-  const fin = Date.now()+9000;
-  const id = navigator.geolocation.watchPosition(p=>{ lect.push(p.coords); boton.textContent=`Midiendo… ±${Math.round(p.coords.accuracy)} m`; }, ()=>{}, {enableHighAccuracy:true, maximumAge:0});
+  // Sin internet el GPS tarda más en encontrar satélites: espera hasta 60 s y termina antes si ya hay buena precisión.
+  const ini = Date.now();
+  toast(navigator.onLine ? 'Midiendo con GPS. Quédate quieto unos segundos.' : 'Sin internet el GPS puede tardar hasta un minuto. Quédate quieto, a cielo abierto.');
+  boton.textContent='Buscando satélites…';
+  const id = navigator.geolocation.watchPosition(p=>{ lect.push(p.coords); boton.textContent=`Midiendo… ±${Math.round(p.coords.accuracy)} m`; }, ()=>{}, {enableHighAccuracy:true, maximumAge:0, timeout:60000});
   const t = setInterval(()=>{
-    if(Date.now()<fin) return;
+    const ms=Date.now()-ini, buenas=lect.filter(c=>c.accuracy<=10).length;
+    if(!(ms>=60000 || (ms>=9000 && buenas>=5) || (ms>=25000 && lect.length>=5))) return;
     clearInterval(t); navigator.geolocation.clearWatch(id); boton.disabled=false; boton.textContent=txt;
     if(!lect.length){ toast('No llegó señal de GPS. Sal a cielo abierto e intenta de nuevo.'); return; }
     let sw=0,la=0,lo=0; for(const c of lect){ const w=1/Math.max(1,c.accuracy)**2; sw+=w; la+=c.latitude*w; lo+=c.longitude*w; }
@@ -616,6 +623,7 @@ $('#btnFin').addEventListener('click', () => {
   speechSynthesis?.cancel?.();
   toast(`Guardado. Llevas ${cap.n||0} fotos en total.`);
   go('pasadas');
+  setTimeout(subir, 1500);
 });
 
 // ---------- Nombres y datos para reconstruir ----------
@@ -640,30 +648,53 @@ function estadoSubida(){
   el.hidden=false;
   req(store('readonly').count()).then(n=>{ el.textContent = `Subidas al servidor: ${Math.min(subidos.size,n)} de ${n}${errSub?' · sin conexión, se reintentará':''}.`; });
 }
+const soloWifi = () => localStorage.getItem('pxp-solowifi')!=='0';
+function hayRedParaSubir(){
+  if(!navigator.onLine) return false;
+  const c=navigator.connection;
+  if(soloWifi() && c && c.type && !['wifi','ethernet'].includes(c.type)) return false;   // en iPhone no se sabe: se intenta
+  return true;
+}
 async function subir(){
-  if(!CFG.clave || subiendo || !navigator.onLine || !db) return;
+  // Las fotos se suben cuando hay conexión y no se está capturando (así la cámara no se pone lenta).
+  if(!CFG.clave || subiendo || cap.activa || !hayRedParaSubir() || !db) return;
   subiendo=true;
   try{
     const ids = await req(store('readonly').getAllKeys());
     for(const id of ids){
       if(subidos.has(id)) continue;
-      while(cap.activa && cap.ocupado) await new Promise(r=>setTimeout(r,300));
+      if(cap.activa || !hayRedParaSubir()) break;
       const r = await req(store('readonly').get(id)); if(!r) continue;
       const {blob, ...meta} = r; meta.archivo = nombreFoto(r);
       const fd = new FormData();
-      fd.append('clave', CFG.clave); fd.append('sesion', CFG.sesion);
+      fd.append('clave', CFG.clave); fd.append('sesion', CFG.sesion || String(r.t||'').slice(0,10) || 'general');
       fd.append('meta', JSON.stringify(meta)); fd.append('foto', blob, meta.archivo);
       fd.append('recorrido', JSON.stringify({...infoRecorrido(), observaciones:notasGuardadas()}));
-      const res = await fetch('subir.php', {method:'POST', body:fd});
+      const ctl = new AbortController(), to = setTimeout(()=>ctl.abort(), 60000);   // señal débil: no quedarse colgado
+      const res = await fetch('subir.php', {method:'POST', body:fd, signal:ctl.signal}).finally(()=>clearTimeout(to));
       if(!res.ok) throw new Error('HTTP '+res.status);
       subidos.add(id); localStorage.setItem('pxp-subidos', JSON.stringify([...subidos]));
-      errSub=0; estadoSubida();
+      errSub=0; estadoSubida(); pintarRed();
     }
   }catch(e){ errSub++; estadoSubida(); }
   finally{ subiendo=false; }
 }
 setInterval(subir, 15000);
-addEventListener('online', subir);
+
+// ---------- Indicador de conexión (cambia solo entre con y sin internet) ----------
+async function pintarRed(){
+  const el=$('#red'); if(!el || !db) return;
+  const n = await req(store('readonly').count()), pend = CFG.clave ? Math.max(0, n-subidos.size) : 0;
+  const on = navigator.onLine;
+  el.className = 'red '+(on?'on':'off');
+  el.textContent = on
+    ? (pend ? (cap.activa ? `${pend} por subir al terminar` : `Con internet · subiendo ${pend}`) : 'Con internet')
+    : `Sin internet · todo se guarda${pend?` · ${pend} por subir`:''}`;
+}
+addEventListener('online', () => { toast('Volvió la conexión. Las fotos se subirán solas.'); pintarRed(); subir(); });
+addEventListener('offline', () => { toast('Sin internet: sigue trabajando, todo se guarda en el celular.'); pintarRed(); });
+setInterval(pintarRed, 5000);
+navigator.connection?.addEventListener?.('change', () => { pintarRed(); subir(); });
 
 // ---------- ZIP sin compresión ----------
 const CRC = (()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
@@ -774,5 +805,7 @@ if(!window.isSecureContext || !navigator.mediaDevices) toast('Abre esta página 
   if(err){ console.warn('Último error:', err); localStorage.removeItem('pxp-error'); }
   etapa('inicio');
 }
-openDB().then(()=>subir()).catch(()=>toast('Este navegador no permite guardar fotos. Usa Chrome o Safari actualizados.'));
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+{ const w=$('#soloWifi'); if(w){ w.checked=soloWifi(); w.addEventListener('change',()=>{ localStorage.setItem('pxp-solowifi', w.checked?'1':'0'); subir(); }); } }
+openDB().then(()=>{ pintarRed(); subir(); }).catch(()=>toast('Este navegador no permite guardar fotos. Usa Chrome o Safari actualizados.'));
 }

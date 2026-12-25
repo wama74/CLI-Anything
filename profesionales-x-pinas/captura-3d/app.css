@@ -181,3 +181,12 @@ input,textarea{display:block;width:100%;font-family:inherit;font-size:16px;line-
 .pin{display:flex;gap:8px;align-items:center}
 .pin input{flex:1;background:#fff;color:#111;font-size:20px}
 .pin span{font-weight:700}
+
+/* Conexión */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.red{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.red.on{background:#e3f5ea;color:#17673a}
+.red.off{background:#fff1d6;color:#8a5a00}
+.red:empty{display:none}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:14px auto}
+.chk input{width:22px;height:22px;flex:none}
