@@ -1,6 +1,6 @@
 /* Captura 3D · trabajo sin internet.
    Guarda la app en el celular. Con señal usa la versión más reciente; sin señal (o muy débil) abre la copia guardada. */
-const V = 'captura3d-v7';
+const V = 'captura3d-v8';
 const PACK = 'captura3d-iglesia-v1';   // imágenes de Blender de la iglesia (las guarda la app al abrir el proyecto)
 const SHELL = ['./', 'index.html', 'app.js', 'app.css', 'iglesia.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'requisitos-captura.md'];
 

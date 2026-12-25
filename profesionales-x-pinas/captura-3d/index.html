@@ -31,21 +31,22 @@
 </svg>
 
 <header class="top">
-  <a class="logo" href="#" data-go="inicio" aria-label="Profesionales por Piñas, inicio">
+  <a class="logo" href="#" data-go="proyecto" aria-label="Profesionales por Piñas, inicio">
     <span>Profesionales</span><svg class="x" aria-hidden="true"><use href="#brushx"/></svg><span>Piñas</span>
   </a>
   <span class="red" id="red" role="status" aria-live="polite"></span>
 </header>
 
 <!-- ============ INICIO ============ -->
-<main id="inicio" class="screen">
+<main id="inicio" class="screen" hidden>
   <section class="hero band">
     <div class="hero-txt">
       <p class="kicker">Gemelo digital · <span id="calleNombre">Calle Sucre</span>, Piñas</p>
       <h1>Camina la calle. La app toma las fotos sola.</h1>
       <p class="lead">Con estas fotos reconstruimos la calle en 3D para proponer su regeneración urbana. No tienes que tocar nada mientras caminas: solo mueve el celular despacio.</p>
       <div class="cta">
-        <button class="btn primary" data-go="proyecto" id="btnEmpezar">Empezar</button>
+        <button class="btn primary" data-go="pasadas" id="btnEmpezar">Empezar</button>
+        <button class="btn ghost" data-go="proyecto">Cambiar de proyecto</button>
         <a class="btn ghost" id="lnkInicio" target="_blank" rel="noopener">Ver punto de inicio</a>
         <a class="btn ghost" id="lnkFin" target="_blank" rel="noopener">Ver punto final</a>
       </div>
@@ -193,7 +194,7 @@
     </div>
 
     </details>
-    <div class="cta"><button class="btn primary" data-go="enviar">Enviar fotos</button></div>
+    <div class="cta"><button class="btn primary" data-go="enviar">Enviar fotos</button> <button class="btn ghost" data-go="proyecto">Cambiar de proyecto</button></div>
   </section>
 </main>
 
@@ -232,12 +233,13 @@
 </main>
 
 <!-- ============ ELEGIR PROYECTO ============ -->
-<main id="proyecto" class="screen" hidden>
+<main id="proyecto" class="screen">
   <section class="band">
     <h1 class="h1s">¿Qué vas a capturar?</h1>
+    <p class="kicker">Captura 3D · Piñas</p>
     <p class="lead">Elige el proyecto. La app te mostrará solo lo que necesitas para ese.</p>
     <div class="proys">
-      <button class="proy" data-go="pasadas">
+      <button class="proy" data-go="inicio">
         <svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="#5a5a58"/><rect width="120" height="16" fill="#d9d3c7"/><rect y="54" width="120" height="16" fill="#d9d3c7"/><rect y="16" width="120" height="6" fill="#c4bfb4"/><rect y="48" width="120" height="6" fill="#c4bfb4"/><line x1="8" y1="35" x2="112" y2="35" stroke="#eee" stroke-width="2" stroke-dasharray="8 6"/><g fill="#d7191f"><circle cx="20" cy="51" r="3"/><circle cx="40" cy="51" r="3"/><circle cx="60" cy="51" r="3"/><circle cx="80" cy="51" r="3"/><circle cx="100" cy="51" r="3"/></g></svg>
         <b>Regeneración urbana</b><span>Calle Sucre: aceras, fachadas, letreros y materiales.</span>
       </button>

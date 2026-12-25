@@ -533,6 +533,6 @@ document.addEventListener('visibilitychange', () => {
   else if(!document.hidden && C.dormida && !document.querySelector('#igcam').hidden){ C.dormida = false; abrirCamara(actual, C.extra); }
 });
 // Si la última vez se eligió la iglesia, volver directo a ella
-P.listo.then(() => { if(localStorage.getItem('pxp-proyecto')==='iglesia' && !$('#inicio').hidden && new URLSearchParams(location.search).get('p')!=='inicio'){ /* el operador decide desde Empezar */ } subirIglesia(); });
+P.listo.then(subirIglesia);
 window.PXP.iglesia = {indice, cargar, abrirCamara, disparar, usar, exportar, estado:()=>({actual, cal, n:Object.keys(tomas).length})};
 })();
