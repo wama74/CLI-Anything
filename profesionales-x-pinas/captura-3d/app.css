@@ -200,3 +200,98 @@ input,textarea{display:block;width:100%;font-family:inherit;font-size:16px;line-
 .sig .btn.light{color:var(--bg);box-shadow:inset 0 0 0 1.5px currentColor;opacity:.8}
 .todo{margin:8px auto 0}
 .todo>summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px;list-style-position:inside}
+
+/* ===== Elegir proyecto ===== */
+.proys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:10px}
+.proy{appearance:none;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:18px;padding:14px;text-align:left;font:inherit;cursor:pointer;display:grid;gap:6px}
+.proy:focus-visible,.proy:hover{border-color:var(--red)}
+.proy svg{width:100%;height:auto;border-radius:12px;display:block}
+.proy b{font-size:22px}
+.proy span{color:var(--mute)}
+
+/* ===== Iglesia: inicio ===== */
+.igcal{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:14px;padding:14px 16px;margin:6px auto 14px;border:2px solid transparent}
+.igcal.falta{border-color:#ffd23f}
+.igcal.ok{border-color:#2ecc71}
+.igcal p{margin:2px 0 0}
+.igsigcuerpo{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:14px;align-items:start}
+.igsigcuerpo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#333}
+.igdonde{font-weight:700;color:#7fe3a8;opacity:1!important}
+.igplano{margin:0;background:#0e1626;border-radius:12px;overflow:hidden}
+.igplano svg{display:block;width:100%;height:auto;max-height:46vh}
+.igacts{display:flex;flex-wrap:wrap;gap:8px}
+.igacts .btn{flex:1;min-height:44px}
+.iggrid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.iggrid button{appearance:none;border:2px solid transparent;background:var(--panel);color:var(--ink);border-radius:10px;padding:4px;width:100%;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.iggrid button.ok{border-color:#2ecc71}.iggrid button.sal{opacity:.55}
+.iggrid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
+@media(max-width:520px){.igsigcuerpo{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Iglesia: cámara (horizontal) ===== */
+.igcam{position:fixed;inset:0;z-index:10;background:#0b1220;color:#fff;display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);gap:10px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:hidden}
+.igpanel{display:flex;flex-direction:column;gap:6px;min-width:0;overflow-y:auto}
+.igpanel p{margin:0}
+.igx{appearance:none;border:0;background:#ffffff22;color:#fff;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
+.igcode{display:flex;gap:8px;align-items:center}
+.igcode b{background:#38bdf8;color:#04121f;border-radius:10px;padding:4px 10px;font-size:20px}
+.igcode span{font-weight:700;color:#38bdf8;font-size:13px}
+.igtit{font-weight:700;font-size:14px;line-height:1.25}
+.iglbl{font-size:12px;color:#9fb0c8;margin-top:4px!important;font-weight:600}
+.igmodos{display:flex;gap:4px;flex-wrap:wrap}
+.igmodos button{appearance:none;flex:1;min-height:38px;border:1px solid #ffffff33;background:#ffffff10;color:#fff;border-radius:10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 6px}
+.igmodos button.on{background:#1d4ed8;border-color:#60a5fa}
+.igmodos button:disabled{opacity:.35}
+.iglente{color:#ffd23f}
+.igcam input[type=range]{width:100%;accent-color:#38bdf8}
+.igstage{position:relative;align-self:center;height:min(calc(100dvh - 16px),calc((100vw - 280px)*.75));aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden;outline:2px solid #f59e0b55}
+.igstage.ok{outline:3px solid #2ecc71}
+.igstage video,.igstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.igstage #igRender{opacity:0}
+.igpill{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:92%;background:#000c;border:1.5px solid #f59e0b;border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;text-align:center;margin:0}
+.igstage.ok .igpill{border-color:#2ecc71}
+.igchips{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap}
+.igchips span{background:#000b;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700}
+.ighoriz{position:absolute;left:35%;right:35%;top:50%;height:0}
+.ighoriz i{position:absolute;inset:-1px 0;border-top:2px solid #ffd23f;transition:transform .1s}
+.ighoriz.ok i{border-color:#2ecc71}
+.iggps{background:#0f2a1c;border:1.5px solid #2ecc7188;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700}
+.iggps.lejos{background:#2a2410;border-color:#ffd23f88}
+.igring{position:relative;width:min(120px,100%);aspect-ratio:1;align-self:center;display:grid;place-items:center;text-align:center}
+.igring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.igring circle{fill:none;stroke-width:9}
+.igring .bg{stroke:#ffffff1f}.igring .fg{stroke:#f59e0b;stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset .2s}
+.igring.ok .fg{stroke:#2ecc71}
+.igring b{font-size:26px;line-height:1;margin-top:18px}
+.igring span{font-size:11px;font-weight:700;margin-top:-14px}
+.igestado{background:#2a1d05;border:1.5px solid #f59e0b;border-radius:10px;padding:6px 8px;font-weight:700;font-size:13px;color:#ffd38a}
+.igestado.ok{background:#0f2a1c;border-color:#2ecc71;color:#a7f3c4}
+.igauto{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;background:#ffffff10;border-radius:10px;padding:6px 10px;min-height:44px}
+.igauto input{width:22px;height:22px}
+.igshutter{appearance:none;width:72px;height:72px;border-radius:50%;border:5px solid #f59e0b;background:#fff;align-self:center;cursor:pointer;flex:none}
+.igshutter:active{transform:scale(.94)}
+.igprog{color:#9fb0c8!important;text-align:center}
+.iggira{position:absolute;inset:0;background:#0b1220f2;display:none;place-items:center;text-align:center;font-size:22px;font-weight:800;padding:20px}
+@media (orientation:portrait){.igcam .iggira{display:grid}}
+
+/* ===== Iglesia: revisar ===== */
+.igrev{position:fixed;inset:0;z-index:10;background:#0b1220;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,280px);gap:10px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:auto}
+.igrevimg{position:relative;align-self:center;justify-self:center;width:min(100%,calc((100dvh - 16px)*4/3));aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#000}
+.igrevimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.igrevbar{display:flex;flex-direction:column;gap:8px;justify-content:center;overflow-y:auto;max-height:calc(100dvh - 16px)}
+.igrevbar p{margin:0}
+.igrevbtns{display:grid;gap:8px}
+.igtags{display:grid;gap:6px}
+.igtags .pops{display:flex;flex-wrap:wrap;gap:4px}
+.igtags .pops .btn{flex:1 1 30%;min-height:40px;padding:4px 6px}
+.igtags select,.igtags input{min-height:44px;border-radius:10px;font-size:16px;padding:8px;background:#fff;color:#111;border:0}
+.igtags .pops .btn{font-size:15px}
+.igtags .pops .btn.on{background:#d7191f;color:#fff}
+@media (orientation:portrait){.igrev{grid-template-columns:minmax(0,1fr)}}
+/* Panel derecho compacto: el obturador siempre visible en horizontal */
+.igpanel.der{justify-content:space-between}
+.igring{width:min(86px,100%)}
+.igring b{font-size:20px;margin-top:14px}
+.igestado,.iggps{font-size:12px;padding:5px 8px}
+.igshutter{width:62px;height:62px}
+@media (max-height:430px){.igtit{font-size:12px}.igmodos button{min-height:32px}.igprog{display:none}}
+@media (max-height:380px){.igring{width:64px}.igring b{font-size:16px;margin-top:10px}.igring span{font-size:9px;margin-top:-10px}.igauto{min-height:34px;padding:3px 8px}.igshutter{width:54px;height:54px}.igpanel{gap:4px}}

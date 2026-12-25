@@ -45,7 +45,7 @@
       <h1>Camina la calle. La app toma las fotos sola.</h1>
       <p class="lead">Con estas fotos reconstruimos la calle en 3D para proponer su regeneración urbana. No tienes que tocar nada mientras caminas: solo mueve el celular despacio.</p>
       <div class="cta">
-        <button class="btn primary" data-go="pasadas" id="btnEmpezar">Empezar</button>
+        <button class="btn primary" data-go="proyecto" id="btnEmpezar">Empezar</button>
         <a class="btn ghost" id="lnkInicio" target="_blank" rel="noopener">Ver punto de inicio</a>
         <a class="btn ghost" id="lnkFin" target="_blank" rel="noopener">Ver punto final</a>
       </div>
@@ -231,6 +231,123 @@
   </div>
 </main>
 
+<!-- ============ ELEGIR PROYECTO ============ -->
+<main id="proyecto" class="screen" hidden>
+  <section class="band">
+    <h1 class="h1s">¿Qué vas a capturar?</h1>
+    <p class="lead">Elige el proyecto. La app te mostrará solo lo que necesitas para ese.</p>
+    <div class="proys">
+      <button class="proy" data-go="pasadas">
+        <svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="#5a5a58"/><rect width="120" height="16" fill="#d9d3c7"/><rect y="54" width="120" height="16" fill="#d9d3c7"/><rect y="16" width="120" height="6" fill="#c4bfb4"/><rect y="48" width="120" height="6" fill="#c4bfb4"/><line x1="8" y1="35" x2="112" y2="35" stroke="#eee" stroke-width="2" stroke-dasharray="8 6"/><g fill="#d7191f"><circle cx="20" cy="51" r="3"/><circle cx="40" cy="51" r="3"/><circle cx="60" cy="51" r="3"/><circle cx="80" cy="51" r="3"/><circle cx="100" cy="51" r="3"/></g></svg>
+        <b>Regeneración urbana</b><span>Calle Sucre: aceras, fachadas, letreros y materiales.</span>
+      </button>
+      <button class="proy" data-go="iglesia">
+        <svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="#dfe9f3"/><rect x="18" y="30" width="70" height="34" fill="#f4f1ea"/><path d="M40 30l13-14 13 14z" fill="#e3dccd"/><rect x="88" y="10" width="14" height="54" fill="#f4f1ea"/><path d="M95 2v8M92 5h6" stroke="#333" stroke-width="1.5"/><rect x="48" y="46" width="10" height="18" fill="#6f5d4b"/><rect x="0" y="64" width="120" height="6" fill="#9a958c"/><circle cx="53" cy="38" r="4" fill="#d7191f"/></svg>
+        <b>Iglesia</b><span>60 tomas guiadas con la imagen de Blender encima: exterior e interior.</span>
+      </button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ IGLESIA ============ -->
+<main id="iglesia" class="screen" hidden>
+  <section class="band">
+    <h1 class="h1s">Iglesia · 60 tomas</h1>
+    <p class="lead">Sigue la siguiente toma. Párate en el punto del plano, encaja la imagen de Blender con la iglesia real y la foto se toma sola.</p>
+    <div class="total"><div class="bar"><i id="igBar"></i></div><span id="igTot">0 de 60</span></div>
+    <p class="small" id="igPack" role="status" aria-live="polite"></p>
+
+    <div class="igcal" id="igCal">
+      <div><b id="igCalTit">Falta calibrar la iglesia</b><p class="small" id="igCalTxt">Párate en el centro de la puerta principal, de espaldas a la calle. Pon el celular plano con la parte de arriba apuntando al altar y toca Calibrar.</p></div>
+      <button class="btn ghost" id="igCalBtn">Calibrar aquí</button>
+    </div>
+
+    <div class="sig igsig" id="igSig">
+      <p class="sigpaso" id="igSigPaso">Toma 1 de 60</p>
+      <div class="igsigcuerpo">
+        <img id="igSigImg" alt="Imagen de Blender de la toma">
+        <div>
+          <h2 id="igSigTit">Cargando…</h2>
+          <p id="igSigTxt"></p>
+          <p class="igdonde" id="igSigDonde"></p>
+        </div>
+      </div>
+      <figure class="igplano" id="igPlano" aria-label="Plano de la iglesia con el punto de la toma"></figure>
+      <button class="btn big" id="igSigBtn">Abrir cámara</button>
+      <div class="igacts">
+        <button class="btn ghost light" id="igSaltar">Saltar esta toma</button>
+        <button class="btn ghost light" id="igExtra">+ Foto extra de detalle</button>
+      </div>
+    </div>
+
+    <details class="todo">
+      <summary>Ver las 60 tomas</summary>
+      <ul class="iggrid" id="igGrid"></ul>
+    </details>
+
+    <div class="paso">
+      <h2><span class="num">✓</span>Entregar a Blender</h2>
+      <p id="igEnvTxt">Las fotos se suben solas cuando hay Wi-Fi. También puedes descargar el ZIP para Blender.</p>
+      <div class="acts"><button class="btn primary" id="igExport">Descargar ZIP para Blender</button></div>
+    </div>
+    <div class="cta"><button class="btn ghost" data-go="proyecto">Cambiar de proyecto</button></div>
+  </section>
+</main>
+
+<!-- ============ IGLESIA · CÁMARA ============ -->
+<main id="igcam" class="screen igcam" hidden>
+  <div class="igpanel izq">
+    <button class="igx" id="igCerrar" aria-label="Cerrar cámara">✕</button>
+    <p class="igcode"><b id="igCode">E01</b><span id="igZona">Exterior</span></p>
+    <p class="igtit" id="igTit"></p>
+    <p class="iglbl">Ver encima</p>
+    <div class="igmodos" role="group" aria-label="Modo de la imagen encima">
+      <button data-modo="bordes" class="on">Bordes</button><button data-modo="fantasma">Fantasma</button><button data-modo="mixto">Mixto</button>
+    </div>
+    <label class="iglbl" for="igOpa">Transparencia <span id="igOpaV">45%</span></label>
+    <input type="range" id="igOpa" min="10" max="90" value="45">
+    <p class="iglbl">Lente</p>
+    <div class="igmodos" id="igLentes"><button data-lente="0.5">0.5x</button><button data-lente="1" class="on">1x</button></div>
+    <p class="small iglente" id="igLenteAviso"></p>
+  </div>
+  <div class="igstage" id="igStage">
+    <video id="igVid" playsinline muted autoplay></video>
+    <img id="igRender" alt="">
+    <img id="igOverlay" alt="">
+    <div class="ighoriz" id="igHoriz" aria-hidden="true"><i></i></div>
+    <p class="igpill" id="igPill" role="status" aria-live="polite">Preparando cámara…</p>
+    <div class="igchips"><span id="igBrujula">Brújula: –</span><span id="igAngulo">Ángulo: –</span><span id="igHorizonte">Horizonte: –</span></div>
+    <div class="flash" id="igFlash"></div>
+  </div>
+  <div class="igpanel der">
+    <p class="iggps" id="igGps">Ubicación: –</p>
+    <div class="igring" id="igRing"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" id="igRingFg"/></svg><b id="igPct">0%</b><span>encaje</span></div>
+    <p class="igestado" id="igEstado">Alinea bordes y nivel</p>
+    <label class="igauto"><span>Auto-captura</span><input type="checkbox" id="igAuto" checked></label>
+    <button class="igshutter" id="igShutter" aria-label="Tomar foto"></button>
+    <p class="small igprog" id="igProg"></p>
+  </div>
+  <div class="iggira" id="igGira"><p>Gira el celular a horizontal</p></div>
+</main>
+
+<!-- ============ IGLESIA · REVISAR ============ -->
+<main id="igrev" class="screen igrev" hidden>
+  <div class="igrevimg"><img id="igRevFoto" alt="Foto tomada"><img id="igRevOver" alt=""></div>
+  <div class="igrevbar">
+    <p><b id="igRevTit"></b> · <span id="igRevPct"></span></p>
+    <label class="iglbl" for="igRevOpa">Comparar con Blender</label>
+    <input type="range" id="igRevOpa" min="0" max="100" value="50">
+    <div class="igtags" id="igTags" hidden>
+      <p><b>¿Qué detalle es?</b></p>
+      <div class="pops" id="igTagOps"></div>
+      <label class="iglbl" for="igNear">Toma más cercana</label>
+      <select id="igNear"></select>
+      <input id="igNota" placeholder="Nota (opcional)">
+    </div>
+    <div class="igrevbtns"><button class="btn ghost light" id="igRepetir">Repetir</button><button class="btn big" id="igUsar">Usar y seguir</button></div>
+  </div>
+</main>
+
 <!-- ============ ENVIAR ============ -->
 <main id="enviar" class="screen" hidden>
   <section class="band">
@@ -260,5 +377,6 @@
 
 <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
 <script src="app.js"></script>
+<script src="iglesia.js"></script>
 </body>
 </html>

@@ -171,8 +171,12 @@ let db;
 const req = r => new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 function openDB(){
   return new Promise((res,rej)=>{
-    const r = indexedDB.open('pxp-captura',1);
-    r.onupgradeneeded = () => { const s=r.result.createObjectStore('fotos',{keyPath:'id',autoIncrement:true}); s.createIndex('pasada','pasada'); };
+    const r = indexedDB.open('pxp-captura',2);
+    r.onupgradeneeded = () => {
+      const d=r.result;
+      if(!d.objectStoreNames.contains('fotos')){ const s=d.createObjectStore('fotos',{keyPath:'id',autoIncrement:true}); s.createIndex('pasada','pasada'); }
+      if(!d.objectStoreNames.contains('iglesia')){ const s=d.createObjectStore('iglesia',{keyPath:'id',autoIncrement:true}); s.createIndex('shot','shot_id'); }
+    };
     r.onsuccess = () => res(db=r.result);
     r.onerror = () => rej(r.error);
   });
@@ -240,13 +244,15 @@ function plano(h){
 }
 
 // ---------- Navegación ----------
-const screens = ['inicio','pasadas','captura','enviar'];
+const PANTALLA_COMPLETA = ['captura','igcam'];
+const alIr = {};                              // otros módulos (iglesia.js) registran aquí qué hacer al entrar a su pantalla
 function go(id){
-  screens.forEach(s => $('#'+s).hidden = s!==id);
-  $('.top').hidden = id==='captura';
+  document.querySelectorAll('main.screen').forEach(m => m.hidden = m.id!==id);
+  $('.top').hidden = PANTALLA_COMPLETA.includes(id);
   window.scrollTo(0,0);
-  if(id==='pasadas'){ vigilarGPS(); renderPlan(); }
+  if(id==='pasadas'){ localStorage.setItem('pxp-proyecto','urbano'); vigilarGPS(); renderPlan(); }
   if(id==='enviar') renderEnviar();
+  alIr[id]?.();
 }
 document.addEventListener('click', e => { const b=e.target.closest('[data-go]'); if(b){ e.preventDefault(); go(b.dataset.go); } });
 
@@ -893,5 +899,9 @@ if(!window.isSecureContext || !navigator.mediaDevices) toast('Abre esta página 
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 { const w=$('#soloWifi'); if(w){ w.checked=soloWifi(); w.addEventListener('change',()=>{ localStorage.setItem('pxp-solowifi', w.checked?'1':'0'); subir(); }); } }
-Promise.all([openDB(), cargarPlan()]).then(()=>{ pintarRed(); subir(); }).catch(()=>toast('Este navegador no permite guardar fotos. Usa Chrome o Safari actualizados.'));
+// Lo que comparten los dos proyectos (lo usa iglesia.js)
+window.PXP = {go, alIr, toast, decir, pantallaEncendida, req, zip, esc, pad, norm180, msgCaptura:msg, IOS, CFG,
+  db:()=>db, listo:null, hayRedParaSubir, etapa};
+window.PXP.listo = Promise.all([openDB(), cargarPlan()]);
+window.PXP.listo.then(()=>{ pintarRed(); subir(); }).catch(()=>toast('Este navegador no permite guardar fotos. Usa Chrome o Safari actualizados.'));
 }

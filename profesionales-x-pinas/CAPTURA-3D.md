@@ -14,7 +14,20 @@ Web app de **Profesionales X Piñas** (ONG de pineños en EE. UU.) para capturar
 - Código: repo `wama74/CLI-Anything`, rama `claude/project-thread-f2a28g`, carpeta `profesionales-x-pinas/captura-3d/` (index.html, app.js, app.css, subir.php, capturas/.htaccess).
 - Paquete para Hostinger: `/mnt/project-files/pinas-3d/captura-3d-hostinger.zip`. Para actualizar: `captura-3d-actualizacion.zip` (todo menos `subir.php`, que tiene la clave).
 
-## Requisitos de Blender
+## Dos proyectos (desde 2026-12-25)
+Al tocar Empezar, el operador elige **Regeneración urbana** (calle Sucre, todo lo de abajo) o **Iglesia**.
+
+### Iglesia · 60 tomas guiadas
+- Paquete de Blender de walter (`iglesia_capture_pack.zip`) copiado en `captura-3d/iglesia/`: `manifest.json` (60 tomas E01–E16 exterior, I01–I44 interior; posición local, yaw, pitch, lente 1x/0.5x, umbral de encaje), `renders/`, `overlays/*_overlay.png` (bordes) y `*_edgemask_240x180.png` (máscara), `CONTRATO_RETORNO_BLENDER.md`. Código en `iglesia.js`.
+- Al abrir el proyecto, la app guarda las 181 imágenes en el celular (caché `captura3d-iglesia-v1`) para trabajar sin internet.
+- **Calibración** una vez en el sitio: en el centro de la puerta principal (local x=9.6, y=0), celular plano apuntando al altar → rumbo del eje de la iglesia + GPS de la puerta. Brújula real: Android `deviceorientationabsolute`, iPhone `webkitCompassHeading`.
+- Tarjeta "siguiente toma": render, instrucciones, plano SVG con el punto y el cono de visión. Exterior: GPS dice cuántos metros y hacia dónde. Interior: solo plano.
+- Cámara horizontal 4:3 con la imagen de Blender encima (Bordes, Fantasma, Mixto, transparencia), % de encaje = 0.65·bordes (Sobel 240×180, bordes ±2 px, descontando el azar, escala /0.5) + 0.35·orientación (yaw y pitch; solo pitch sin calibrar). Auto-captura con encaje ≥ umbral del manifiesto y horizonte ≤ 4° durante 650 ms; botón manual siempre. Lente 0.5x si el navegador lo permite (si no, aviso).
+- Revisar (comparar con Blender) → Repetir o Usar y seguir (abre la próxima toma). "+ Foto extra de detalle" con etiqueta y toma más cercana.
+- Exporta `capturas_iglesia_retorno.zip` según el contrato (capture_index.json, spatial_vectors.jsonl, photos/exterior|interior|extras, nombres `E01__Cam_Foto_E01__89pct.jpg`, `__v2`, `X01__vitral__I15.jpg`). Sube solo a `capturas/iglesia/` con el mismo `subir.php` (allí `recorrido.json` = capture_index.json).
+- Pruebas: con un render como cámara da 100 % y dispara; con la calle u otra vista, 39–43 % y no dispara. **Falta afinar el umbral con fotos reales** (se puede usar el botón manual).
+
+## Requisitos de Blender (regeneración urbana)
 `requisitos-captura.md` (en la carpeta de la app y en /mnt/project-files/pinas-3d/) dice qué necesita Blender para el hiperrealismo y trae el bloque ```json `plan` que **la app lee al abrir**: líneas de estaciones, recorridos en arco o vuelta (iglesia 12 puntos × 4 alturas, monumento 16 × 3, luz y cielo 360°), pasadas (detalles de la iglesia, materiales PBR con hoja blanca, pisos y bordillos, letreros, árboles, portales, escala, ambiente, noche) y preguntas (cuándo y a quién). Para cambiar lo que pide la app, se edita ese bloque y se sube el .md.
 
 ## Modo operador (pantalla principal)
@@ -40,8 +53,11 @@ Una sola tarjeta "Siguiente tarea" con un botón grande: marcar inicio → marca
 
 - 2026-12-25: modo operador simple ("Siguiente tarea" + Continuar), probado sin internet en Android y iPhone simulados.
 
+- 2026-12-25: dos proyectos (Iglesia con el paquete de Blender de 60 tomas + Regeneración urbana). Probado sin internet en Android y iPhone simulados: auto-captura, revisión, extra, ZIP de retorno y subida.
+
 ## Pendientes
-- Walter debe subir a Hostinger el contenido de `captura-3d-actualizacion.zip` (no incluye `subir.php`, para no pisar la clave).
+- Walter debe subir a Hostinger el contenido de `captura-3d-actualizacion.zip` (incluye la carpeta `iglesia/`, unos 14 MB; no incluye `subir.php`, para no pisar la clave).
+- Primera prueba real en la iglesia: calibrar en la puerta y revisar si el % de encaje llega al umbral (ajustar la escala en `encaje()` de iglesia.js si queda corto).
 - Confirmar que el iPhone ya no se cierra.
 - Primera captura real del amigo en Piñas y revisión de las fotos recibidas.
 - Fase PC: quitar autos y personas (máscaras), reconstruir con COLMAP o Meshroom usando las posiciones planificadas, importar a Blender con escala real.
@@ -49,4 +65,4 @@ Una sola tarjeta "Siguiente tarea" con un botón grande: marcar inicio → marca
 - Luego: modelo limpio, propuesta de regeneración y animación.
 
 ## Última actualización
-2026-12-25, 4:10 PM (hora de Nueva York).
+2026-12-25, 6:30 PM (hora de Nueva York).

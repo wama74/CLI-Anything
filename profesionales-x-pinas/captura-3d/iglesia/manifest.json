@@ -1,0 +1,4679 @@
+{
+  "schema_version": "1.2.0",
+  "project": "IGLESIA_FF_PhotoMatching_60Shots",
+  "total_shots": 60,
+  "counts": {
+    "exterior": 16,
+    "interior": 44
+  },
+  "groups": [
+    {
+      "id": "exterior_fachada",
+      "label": "Exterior — Fachada, Puertas con Arte y Torre"
+    },
+    {
+      "id": "exterior_perimetro",
+      "label": "Exterior — Laterales, Ventanas, Cúpula y Ábside"
+    },
+    {
+      "id": "interior_ingreso_nave",
+      "label": "Interior — Puertas Interiores, Nártex y Nave Central"
+    },
+    {
+      "id": "interior_presbiterio",
+      "label": "Interior — Presbiterio, Altar y Macros del Retablo"
+    },
+    {
+      "id": "interior_vitrales",
+      "label": "Interior — Vitrales Laterales y Claristorio Alto"
+    },
+    {
+      "id": "interior_columnas_diagonales",
+      "label": "Interior — Entre Columnas y Diagonales Fondo → Ingreso"
+    },
+    {
+      "id": "interior_cubiertas_cupula",
+      "label": "Interior — Cubiertas, Cielo Raso, Cúpula y Bóvedas"
+    },
+    {
+      "id": "interior_naves_capilla_coro",
+      "label": "Interior — Naves Laterales, Capilla, Bancas y Coro"
+    }
+  ],
+  "render_resolution": {
+    "width": 1024,
+    "height": 768,
+    "aspect_ratio": "4:3"
+  },
+  "coordinate_system": {
+    "units": "meters",
+    "origin_description": "Intersección Eje A (muro Oeste) y Eje 14 (fachada frontal Sur), Z=0 en piso nave (N=+-0.00)",
+    "axes": "+X = Este (derecha mirando al altar), +Y = Norte iglesia (hacia el altar), +Z = Arriba",
+    "church_dimensions_m": {
+      "width_x": 19.27,
+      "length_y": 59.04,
+      "tower_height_z": 36.14
+    },
+    "gps_calibration_required": {
+      "origin_lat": null,
+      "origin_lng": null,
+      "church_north_bearing_deg": null,
+      "note": "Configurar lat/lng de (x=0, y=0) esquina frontal izquierda de la torre y el rumbo magnético en grados (0-360°) del eje central hacia el altar."
+    }
+  },
+  "global_capture_rules": {
+    "orientation_lock": "landscape",
+    "default_overlay_opacity": 0.45,
+    "default_overlay_mode": "wireframe_edges",
+    "steady_hold_ms": 650,
+    "heading_tolerance_deg": 9.0,
+    "pitch_tolerance_deg": 7.0,
+    "roll_tolerance_deg": 4.0,
+    "edge_matching_method": "sobel_dilated_iou_with_orientation_gate"
+  },
+  "shots": [
+    {
+      "id": "E01",
+      "blender_camera_name": "Cam_Foto_E01",
+      "zone": "exterior",
+      "group": "exterior_fachada",
+      "priority": "alta",
+      "title": "Fachada Principal Completa",
+      "instructions_es": "Frente al eje central (~27 m atrás en la plaza/calle). Alinea la torre a la izquierda y el frontón triangular al centro.",
+      "assets": {
+        "reference_render": "renders/E01.jpg",
+        "transparent_edge_overlay": "overlays/E01_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E01_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": -27.5,
+        "z": 0.2
+      },
+      "target_local_m": {
+        "x": 8.2,
+        "y": 1.0,
+        "z": 14.5
+      },
+      "distance_to_target_m": 31.92,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 357.19,
+        "pitch": 26.62,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 24.0,
+        "hfov_deg": 73.74,
+        "vfov_deg": 58.72,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 5.0,
+        "min_alignment_score_pct": 75
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_der",
+          "u": 0.7262,
+          "v": 0.8798,
+          "world_m": [
+            16.74,
+            0.0,
+            1.85
+          ],
+          "distance_m": 24.98
+        },
+        {
+          "id": "puerta_central",
+          "u": 0.5351,
+          "v": 0.8617,
+          "world_m": [
+            9.6,
+            0.0,
+            2.35
+          ],
+          "distance_m": 25.52
+        },
+        {
+          "id": "puerta_izq",
+          "u": 0.3563,
+          "v": 0.8814,
+          "world_m": [
+            2.72,
+            0.0,
+            1.85
+          ],
+          "distance_m": 25.6
+        },
+        {
+          "id": "vitral_centro",
+          "u": 0.5308,
+          "v": 0.6059,
+          "world_m": [
+            9.59,
+            0.0,
+            10.1
+          ],
+          "distance_m": 28.99
+        },
+        {
+          "id": "pico_fronton",
+          "u": 0.5291,
+          "v": 0.5048,
+          "world_m": [
+            9.59,
+            0.0,
+            13.78
+          ],
+          "distance_m": 30.64
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "blender_camera_name": "Cam_Foto_E02",
+      "zone": "exterior",
+      "group": "exterior_fachada",
+      "priority": "alta",
+      "title": "Atrio, Escalinata y Tres Portales",
+      "instructions_es": "Al pie de las gradas centrales mirando recto al ingreso. Encaja escalinatas, jardineras, barandas y los 3 portales.",
+      "assets": {
+        "reference_render": "renders/E02.jpg",
+        "transparent_edge_overlay": "overlays/E02_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E02_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": -12.5,
+        "z": 0.4
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 0.2,
+        "z": 2.6
+      },
+      "distance_to_target_m": 12.89,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 9.83,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 24.0,
+        "hfov_deg": 73.74,
+        "vfov_deg": 58.72,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 3.5,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_izq",
+          "u": 0.1352,
+          "v": 0.5499,
+          "world_m": [
+            2.72,
+            0.0,
+            1.85
+          ],
+          "distance_m": 12.56
+        },
+        {
+          "id": "puerta_der",
+          "u": 0.8786,
+          "v": 0.5499,
+          "world_m": [
+            16.74,
+            0.0,
+            1.85
+          ],
+          "distance_m": 12.56
+        },
+        {
+          "id": "puerta_central",
+          "u": 0.4997,
+          "v": 0.5149,
+          "world_m": [
+            9.6,
+            0.0,
+            2.35
+          ],
+          "distance_m": 12.65
+        },
+        {
+          "id": "ventana_oeste_m",
+          "u": 0.333,
+          "v": 0.5798,
+          "world_m": [
+            0.0,
+            25.85,
+            3.55
+          ],
+          "distance_m": 38.32
+        },
+        {
+          "id": "abside_este",
+          "u": 0.7679,
+          "v": 0.6058,
+          "world_m": [
+            30.69,
+            40.27,
+            3.2
+          ],
+          "distance_m": 52.47
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "blender_camera_name": "Cam_Foto_E03",
+      "zone": "exterior",
+      "group": "exterior_fachada",
+      "priority": "alta",
+      "title": "Portal Central Completo (Molduras y Dintel)",
+      "instructions_es": "Recto frente a la puerta principal (~5.8 m). Alinea las 3 molduras escalonadas, hojas de madera y travesaño superior.",
+      "assets": {
+        "reference_render": "renders/E03.jpg",
+        "transparent_edge_overlay": "overlays/E03_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E03_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": -5.8,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 0.2,
+        "z": 2.55
+      },
+      "distance_to_target_m": 6.07,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 8.53,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 32.0,
+        "hfov_deg": 58.72,
+        "vfov_deg": 45.75,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 2.5,
+        "min_alignment_score_pct": 78
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_central",
+          "u": 0.4992,
+          "v": 0.5341,
+          "world_m": [
+            9.6,
+            0.0,
+            2.35
+          ],
+          "distance_m": 5.84
+        },
+        {
+          "id": "ventana_oeste_m",
+          "u": 0.2298,
+          "v": 0.6057,
+          "world_m": [
+            0.0,
+            25.85,
+            3.55
+          ],
+          "distance_m": 31.58
+        },
+        {
+          "id": "abside_este",
+          "u": 0.9094,
+          "v": 0.6372,
+          "world_m": [
+            30.69,
+            40.27,
+            3.2
+          ],
+          "distance_m": 45.79
+        },
+        {
+          "id": "cupula_linterna",
+          "u": 0.4998,
+          "v": 0.1389,
+          "world_m": [
+            9.59,
+            40.27,
+            23.6
+          ],
+          "distance_m": 48.82
+        },
+        {
+          "id": "fachada_norte",
+          "u": 0.5,
+          "v": 0.5672,
+          "world_m": [
+            9.6,
+            59.04,
+            7.65
+          ],
+          "distance_m": 65.01
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "blender_camera_name": "Cam_Foto_E04",
+      "zone": "exterior",
+      "group": "exterior_fachada",
+      "priority": "alta",
+      "title": "Portal Izquierdo, Reja Ornamental y Zócalo",
+      "instructions_es": "Frente a la puerta izquierda bajo la torre (~5.2 m). Captura el hierro forjado ornamental, marco escalonado y zócalo terracota.",
+      "assets": {
+        "reference_render": "renders/E04.jpg",
+        "transparent_edge_overlay": "overlays/E04_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E04_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 2.73,
+        "y": -5.2,
+        "z": 1.55
+      },
+      "target_local_m": {
+        "x": 2.73,
+        "y": 0.2,
+        "z": 2.05
+      },
+      "distance_to_target_m": 5.42,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 5.29,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 32.0,
+        "hfov_deg": 58.72,
+        "vfov_deg": 45.75,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 2.5,
+        "min_alignment_score_pct": 78
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_izq",
+          "u": 0.4991,
+          "v": 0.5411,
+          "world_m": [
+            2.72,
+            0.0,
+            1.85
+          ],
+          "distance_m": 5.21
+        },
+        {
+          "id": "ventana_oeste_m",
+          "u": 0.422,
+          "v": 0.5332,
+          "world_m": [
+            0.0,
+            25.85,
+            3.55
+          ],
+          "distance_m": 31.1
+        },
+        {
+          "id": "cupula_linterna",
+          "u": 0.6289,
+          "v": 0.055,
+          "world_m": [
+            9.59,
+            40.27,
+            23.6
+          ],
+          "distance_m": 47.31
+        },
+        {
+          "id": "fachada_norte",
+          "u": 0.5946,
+          "v": 0.4972,
+          "world_m": [
+            9.6,
+            59.04,
+            7.65
+          ],
+          "distance_m": 64.53
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "blender_camera_name": "Cam_Foto_E05",
+      "zone": "exterior",
+      "group": "exterior_fachada",
+      "priority": "media",
+      "title": "Portal Derecho y Encuentro Gradas Este",
+      "instructions_es": "Frente a la puerta lateral derecha (~5.5 m). Encaja la puerta ornamental derecha, pilastras y encuentro con las gradas.",
+      "assets": {
+        "reference_render": "renders/E05.jpg",
+        "transparent_edge_overlay": "overlays/E05_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E05_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 16.74,
+        "y": -5.5,
+        "z": 1.55
+      },
+      "target_local_m": {
+        "x": 16.74,
+        "y": 0.2,
+        "z": 2.05
+      },
+      "distance_to_target_m": 5.72,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 5.01,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 32.0,
+        "hfov_deg": 58.72,
+        "vfov_deg": 45.75,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 2.5,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_der",
+          "u": 0.4992,
+          "v": 0.5391,
+          "world_m": [
+            16.74,
+            0.0,
+            1.85
+          ],
+          "distance_m": 5.51
+        },
+        {
+          "id": "abside_este",
+          "u": 0.7711,
+          "v": 0.561,
+          "world_m": [
+            30.69,
+            40.27,
+            3.2
+          ],
+          "distance_m": 45.74
+        },
+        {
+          "id": "cupula_linterna",
+          "u": 0.3663,
+          "v": 0.0519,
+          "world_m": [
+            9.59,
+            40.27,
+            23.6
+          ],
+          "distance_m": 47.52
+        },
+        {
+          "id": "fachada_norte",
+          "u": 0.4021,
+          "v": 0.492,
+          "world_m": [
+            9.6,
+            59.04,
+            7.65
+          ],
+          "distance_m": 64.83
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "blender_camera_name": "Cam_Foto_E06",
+      "zone": "exterior",
+      "group": "exterior_fachada",
+      "priority": "alta",
+      "title": "Contrapicado Frontal — Vitral Triangular y Alero",
+      "instructions_es": "En el atrio mirando recto hacia arriba al vitral triangular. Captura la textura exacta del vitral y el alero quebrado.",
+      "assets": {
+        "reference_render": "renders/E06.jpg",
+        "transparent_edge_overlay": "overlays/E06_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E06_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": -14.0,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 0.0,
+        "z": 10.6
+      },
+      "distance_to_target_m": 16.62,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 32.59,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 34.0,
+        "hfov_deg": 55.79,
+        "vfov_deg": 43.31,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 3.0,
+        "min_alignment_score_pct": 78
+      },
+      "landmarks_2d": [
+        {
+          "id": "vitral_centro",
+          "u": 0.4994,
+          "v": 0.5325,
+          "world_m": [
+            9.59,
+            0.0,
+            10.1
+          ],
+          "distance_m": 16.35
+        },
+        {
+          "id": "pico_fronton",
+          "u": 0.4995,
+          "v": 0.3159,
+          "world_m": [
+            9.59,
+            0.0,
+            13.78
+          ],
+          "distance_m": 18.33
+        },
+        {
+          "id": "cupula_linterna",
+          "u": 0.4998,
+          "v": 0.735,
+          "world_m": [
+            9.59,
+            40.27,
+            23.6
+          ],
+          "distance_m": 57.55
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "blender_camera_name": "Cam_Foto_E07",
+      "zone": "exterior",
+      "group": "exterior_fachada",
+      "priority": "alta",
+      "title": "Detalle Torre Campanario, Celosías y Reloj",
+      "instructions_es": "En diagonal Suroeste apuntando a la torre. Alinea cajas cúbicas voladas, celosías, escalera interna, reloj y cruz.",
+      "assets": {
+        "reference_render": "renders/E07.jpg",
+        "transparent_edge_overlay": "overlays/E07_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E07_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": -9.5,
+        "y": -18.5,
+        "z": 2.0
+      },
+      "target_local_m": {
+        "x": 4.5,
+        "y": 2.0,
+        "z": 19.5
+      },
+      "distance_to_target_m": 30.37,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 34.33,
+        "pitch": 35.18,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 32.0,
+        "hfov_deg": 58.72,
+        "vfov_deg": 45.75,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 4.0,
+        "min_alignment_score_pct": 75
+      },
+      "landmarks_2d": [
+        {
+          "id": "vitral_centro",
+          "u": 0.6826,
+          "v": 0.8829,
+          "world_m": [
+            9.59,
+            0.0,
+            10.1
+          ],
+          "distance_m": 25.95
+        },
+        {
+          "id": "pico_fronton",
+          "u": 0.6688,
+          "v": 0.727,
+          "world_m": [
+            9.59,
+            0.0,
+            13.78
+          ],
+          "distance_m": 28.07
+        },
+        {
+          "id": "reloj_centro",
+          "u": 0.4735,
+          "v": 0.2406,
+          "world_m": [
+            2.65,
+            1.05,
+            27.12
+          ],
+          "distance_m": 33.27
+        },
+        {
+          "id": "cruz_torre",
+          "u": 0.4574,
+          "v": 0.0837,
+          "world_m": [
+            2.65,
+            2.65,
+            36.14
+          ],
+          "distance_m": 39.55
+        },
+        {
+          "id": "cupula_linterna",
+          "u": 0.2464,
+          "v": 0.8213,
+          "world_m": [
+            9.59,
+            40.27,
+            23.6
+          ],
+          "distance_m": 60.91
+        }
+      ]
+    },
+    {
+      "id": "E15",
+      "blender_camera_name": "Cam_Foto_E15",
+      "zone": "exterior",
+      "group": "exterior_fachada",
+      "priority": "alta",
+      "title": "Macro Arte Puerta Principal (Tallas, Paneles y Herrajes)",
+      "instructions_es": "Acercamiento a ~2.9 m recto a las hojas de la puerta central: captura relieves, tallado artístico en madera, cerraduras y herrajes.",
+      "assets": {
+        "reference_render": "renders/E15.jpg",
+        "transparent_edge_overlay": "overlays/E15_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E15_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": -2.9,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 0.25,
+        "z": 1.85
+      },
+      "distance_to_target_m": 3.16,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 3.63,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 40.0,
+        "hfov_deg": 48.46,
+        "vfov_deg": 37.3,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 78
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_central",
+          "u": 0.4981,
+          "v": 0.2404,
+          "world_m": [
+            9.6,
+            0.0,
+            2.35
+          ],
+          "distance_m": 2.94
+        },
+        {
+          "id": "ventana_oeste_m",
+          "u": 0.1298,
+          "v": 0.4962,
+          "world_m": [
+            0.0,
+            25.85,
+            3.55
+          ],
+          "distance_m": 28.81
+        },
+        {
+          "id": "fachada_norte",
+          "u": 0.5,
+          "v": 0.4509,
+          "world_m": [
+            9.6,
+            59.04,
+            7.65
+          ],
+          "distance_m": 62.2
+        }
+      ]
+    },
+    {
+      "id": "E16",
+      "blender_camera_name": "Cam_Foto_E16",
+      "zone": "exterior",
+      "group": "exterior_fachada",
+      "priority": "alta",
+      "title": "Macro Arte Reja Forjada Puerta Lateral (Medallones)",
+      "instructions_es": "Acercamiento a ~2.5 m recto a la reja ornamental de la puerta lateral: captura filigrana metálica, volutas y textura del vidrio.",
+      "assets": {
+        "reference_render": "renders/E16.jpg",
+        "transparent_edge_overlay": "overlays/E16_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E16_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 2.73,
+        "y": -2.5,
+        "z": 1.55
+      },
+      "target_local_m": {
+        "x": 2.73,
+        "y": 0.2,
+        "z": 1.65
+      },
+      "distance_to_target_m": 2.7,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 2.12,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 42.0,
+        "hfov_deg": 46.4,
+        "vfov_deg": 35.64,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 78
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_izq",
+          "u": 0.4977,
+          "v": 0.3715,
+          "world_m": [
+            2.72,
+            0.0,
+            1.85
+          ],
+          "distance_m": 2.51
+        },
+        {
+          "id": "ventana_oeste_m",
+          "u": 0.3879,
+          "v": 0.448,
+          "world_m": [
+            0.0,
+            25.85,
+            3.55
+          ],
+          "distance_m": 28.4
+        },
+        {
+          "id": "fachada_norte",
+          "u": 0.6299,
+          "v": 0.4038,
+          "world_m": [
+            9.6,
+            59.04,
+            7.65
+          ],
+          "distance_m": 61.72
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "blender_camera_name": "Cam_Foto_E08",
+      "zone": "exterior",
+      "group": "exterior_perimetro",
+      "priority": "alta",
+      "title": "Esquina Suroeste Completa (Torre + Nave + Cúpula)",
+      "instructions_es": "Esquina diagonal calle izquierda (Suroeste). Vista panorámica 3/4 de toda la iglesia en su pendiente urbana.",
+      "assets": {
+        "reference_render": "renders/E08.jpg",
+        "transparent_edge_overlay": "overlays/E08_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E08_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": -19.5,
+        "y": -25.0,
+        "z": -0.5
+      },
+      "target_local_m": {
+        "x": 6.5,
+        "y": 13.0,
+        "z": 14.8
+      },
+      "distance_to_target_m": 48.52,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 34.38,
+        "pitch": 18.38,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 22.0,
+        "hfov_deg": 78.58,
+        "vfov_deg": 63.07,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 5.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_izq",
+          "u": 0.5801,
+          "v": 0.7082,
+          "world_m": [
+            2.72,
+            0.0,
+            1.85
+          ],
+          "distance_m": 32.23
+        },
+        {
+          "id": "puerta_central",
+          "u": 0.6676,
+          "v": 0.7029,
+          "world_m": [
+            9.6,
+            0.0,
+            2.35
+          ],
+          "distance_m": 36.07
+        },
+        {
+          "id": "vitral_centro",
+          "u": 0.657,
+          "v": 0.5344,
+          "world_m": [
+            9.59,
+            0.0,
+            10.1
+          ],
+          "distance_m": 38.51
+        },
+        {
+          "id": "pico_fronton",
+          "u": 0.6524,
+          "v": 0.4617,
+          "world_m": [
+            9.59,
+            0.0,
+            13.78
+          ],
+          "distance_m": 39.67
+        },
+        {
+          "id": "puerta_der",
+          "u": 0.7428,
+          "v": 0.72,
+          "world_m": [
+            16.74,
+            0.0,
+            1.85
+          ],
+          "distance_m": 39.74
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "blender_camera_name": "Cam_Foto_E09",
+      "zone": "exterior",
+      "group": "exterior_perimetro",
+      "priority": "media",
+      "title": "Lateral Oeste — Tramo Delantero y Rampa",
+      "instructions_es": "Acera opuesta calle lateral izquierda (tramo frontal). Alinea encuentro torre-nave, primeras ventanas y baranda.",
+      "assets": {
+        "reference_render": "renders/E09.jpg",
+        "transparent_edge_overlay": "overlays/E09_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E09_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": -14.5,
+        "y": 15.0,
+        "z": -1.2
+      },
+      "target_local_m": {
+        "x": 0.0,
+        "y": 15.0,
+        "z": 4.8
+      },
+      "distance_to_target_m": 15.69,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 90.0,
+        "pitch": 22.48,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 24.0,
+        "hfov_deg": 73.74,
+        "vfov_deg": 58.72,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 4.0,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_central",
+          "u": 0.9233,
+          "v": 0.7232,
+          "world_m": [
+            9.6,
+            0.0,
+            2.35
+          ],
+          "distance_m": 23.62
+        },
+        {
+          "id": "vitral_centro",
+          "u": 0.8762,
+          "v": 0.4588,
+          "world_m": [
+            9.59,
+            0.0,
+            10.1
+          ],
+          "distance_m": 26.58
+        },
+        {
+          "id": "pico_fronton",
+          "u": 0.8573,
+          "v": 0.3529,
+          "world_m": [
+            9.59,
+            0.0,
+            13.78
+          ],
+          "distance_m": 27.99
+        },
+        {
+          "id": "puerta_der",
+          "u": 0.833,
+          "v": 0.7701,
+          "world_m": [
+            16.74,
+            0.0,
+            1.85
+          ],
+          "distance_m": 30.03
+        },
+        {
+          "id": "abside_este",
+          "u": 0.1122,
+          "v": 0.7704,
+          "world_m": [
+            30.69,
+            40.27,
+            3.2
+          ],
+          "distance_m": 43.44
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "blender_camera_name": "Cam_Foto_E10",
+      "zone": "exterior",
+      "group": "exterior_perimetro",
+      "priority": "alta",
+      "title": "Lateral Oeste — Crucero, Claristorio y Cúpula",
+      "instructions_es": "Acera opuesta Oeste frente al crucero. Encaja ventanas bajas, claristorio y cúpula octogonal turquesa con nervaduras blancas.",
+      "assets": {
+        "reference_render": "renders/E10.jpg",
+        "transparent_edge_overlay": "overlays/E10_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E10_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": -16.5,
+        "y": 38.0,
+        "z": -1.8
+      },
+      "target_local_m": {
+        "x": 2.0,
+        "y": 38.0,
+        "z": 9.2
+      },
+      "distance_to_target_m": 21.52,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 90.0,
+        "pitch": 30.74,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 24.0,
+        "hfov_deg": 73.74,
+        "vfov_deg": 58.72,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 4.5,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": [
+        {
+          "id": "cupula_linterna",
+          "u": 0.4573,
+          "v": 0.2866,
+          "world_m": [
+            9.59,
+            40.27,
+            23.6
+          ],
+          "distance_m": 35.41
+        },
+        {
+          "id": "abside_este",
+          "u": 0.4649,
+          "v": 0.9086,
+          "world_m": [
+            30.69,
+            40.27,
+            3.2
+          ],
+          "distance_m": 43.12
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "blender_camera_name": "Cam_Foto_E11",
+      "zone": "exterior",
+      "group": "exterior_perimetro",
+      "priority": "alta",
+      "title": "Detalle Cercano Ventana Ojival Exterior, Pilastra y Panel",
+      "instructions_es": "Acercamiento perpendicular a una ventana lateral Oeste (~7.5 m). Perfil exacto del arco ojival, vitral exterior y panel inferior.",
+      "assets": {
+        "reference_render": "renders/E11.jpg",
+        "transparent_edge_overlay": "overlays/E11_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E11_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": -7.6,
+        "y": 25.85,
+        "z": 0.4
+      },
+      "target_local_m": {
+        "x": 0.0,
+        "y": 25.85,
+        "z": 3.2
+      },
+      "distance_to_target_m": 8.1,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 90.0,
+        "pitch": 20.22,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 34.0,
+        "hfov_deg": 55.79,
+        "vfov_deg": 43.31,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 2.5,
+        "min_alignment_score_pct": 78
+      },
+      "landmarks_2d": [
+        {
+          "id": "ventana_oeste_m",
+          "u": 0.5,
+          "v": 0.4497,
+          "world_m": [
+            0.0,
+            25.85,
+            3.55
+          ],
+          "distance_m": 8.22
+        },
+        {
+          "id": "abside_este",
+          "u": 0.1309,
+          "v": 0.8621,
+          "world_m": [
+            30.69,
+            40.27,
+            3.2
+          ],
+          "distance_m": 36.9
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "blender_camera_name": "Cam_Foto_E12",
+      "zone": "exterior",
+      "group": "exterior_perimetro",
+      "priority": "media",
+      "title": "Fachada Posterior Completa (Norte)",
+      "instructions_es": "Detrás de la iglesia mirando recto al muro Norte. Alinea las 3 ventanas tripartitas superiores, 2 ventanas bajas y cornisa.",
+      "assets": {
+        "reference_render": "renders/E12.jpg",
+        "transparent_edge_overlay": "overlays/E12_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E12_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 75.5,
+        "z": -2.0
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 59.0,
+        "z": 8.5
+      },
+      "distance_to_target_m": 19.56,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 180.0,
+        "pitch": 32.47,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 24.0,
+        "hfov_deg": 73.74,
+        "vfov_deg": 58.72,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 5.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "fachada_norte",
+          "u": 0.5,
+          "v": 0.5324,
+          "world_m": [
+            9.6,
+            59.04,
+            7.65
+          ],
+          "distance_m": 19.07
+        },
+        {
+          "id": "abside_este",
+          "u": 0.0676,
+          "v": 0.8972,
+          "world_m": [
+            30.69,
+            40.27,
+            3.2
+          ],
+          "distance_m": 32.51
+        },
+        {
+          "id": "cupula_linterna",
+          "u": 0.5002,
+          "v": 0.4451,
+          "world_m": [
+            9.59,
+            40.27,
+            23.6
+          ],
+          "distance_m": 43.47
+        },
+        {
+          "id": "ventana_oeste_m",
+          "u": 0.6426,
+          "v": 0.9353,
+          "world_m": [
+            0.0,
+            25.85,
+            3.55
+          ],
+          "distance_m": 44.87
+        },
+        {
+          "id": "vitral_centro",
+          "u": 0.5001,
+          "v": 0.884,
+          "world_m": [
+            9.59,
+            0.0,
+            10.1
+          ],
+          "distance_m": 70.19
+        }
+      ]
+    },
+    {
+      "id": "E13",
+      "blender_camera_name": "Cam_Foto_E13",
+      "zone": "exterior",
+      "group": "exterior_perimetro",
+      "priority": "alta",
+      "title": "Lateral Este — Capilla de Bóvedas, Ábside y Cupulín",
+      "instructions_es": "Costado derecho (Este) frente al ábside semicircular. Encaja el ábside curvo, las 3 bóvedas de cañón y el cupulín.",
+      "assets": {
+        "reference_render": "renders/E13.jpg",
+        "transparent_edge_overlay": "overlays/E13_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E13_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 41.5,
+        "y": 40.3,
+        "z": -0.8
+      },
+      "target_local_m": {
+        "x": 22.0,
+        "y": 40.3,
+        "z": 6.2
+      },
+      "distance_to_target_m": 20.72,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 270.0,
+        "pitch": 19.75,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 24.0,
+        "hfov_deg": 73.74,
+        "vfov_deg": 58.72,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 5.0,
+        "min_alignment_score_pct": 70
+      },
+      "landmarks_2d": [
+        {
+          "id": "abside_este",
+          "u": 0.4983,
+          "v": 0.4913,
+          "world_m": [
+            30.69,
+            40.27,
+            3.2
+          ],
+          "distance_m": 11.53
+        },
+        {
+          "id": "fachada_norte",
+          "u": 0.88,
+          "v": 0.5764,
+          "world_m": [
+            9.6,
+            59.04,
+            7.65
+          ],
+          "distance_m": 32.88
+        },
+        {
+          "id": "cupula_linterna",
+          "u": 0.4995,
+          "v": 0.2171,
+          "world_m": [
+            9.59,
+            40.27,
+            23.6
+          ],
+          "distance_m": 38.28
+        },
+        {
+          "id": "ventana_oeste_m",
+          "u": 0.2623,
+          "v": 0.7177,
+          "world_m": [
+            0.0,
+            25.85,
+            3.55
+          ],
+          "distance_m": 40.53
+        }
+      ]
+    },
+    {
+      "id": "E14",
+      "blender_camera_name": "Cam_Foto_E14",
+      "zone": "exterior",
+      "group": "exterior_perimetro",
+      "priority": "media",
+      "title": "Esquina Sureste — Gradas Este, Alero y Casa",
+      "instructions_es": "Esquina frontal derecha (Sureste). Alinea puerta derecha, gradas Este, alero del frontón y unión con el tramo de casa.",
+      "assets": {
+        "reference_render": "renders/E14.jpg",
+        "transparent_edge_overlay": "overlays/E14_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/E14_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 27.5,
+        "y": -14.0,
+        "z": 0.8
+      },
+      "target_local_m": {
+        "x": 13.0,
+        "y": 4.0,
+        "z": 8.2
+      },
+      "distance_to_target_m": 24.27,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 321.15,
+        "pitch": 17.75,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 24.0,
+        "hfov_deg": 73.74,
+        "vfov_deg": 58.72,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": true,
+        "gps_acceptance_radius_m": 4.5,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_der",
+          "u": 0.5155,
+          "v": 0.7274,
+          "world_m": [
+            16.74,
+            0.0,
+            1.85
+          ],
+          "distance_m": 17.14
+        },
+        {
+          "id": "puerta_central",
+          "u": 0.3404,
+          "v": 0.7175,
+          "world_m": [
+            9.6,
+            0.0,
+            2.35
+          ],
+          "distance_m": 21.55
+        },
+        {
+          "id": "vitral_centro",
+          "u": 0.356,
+          "v": 0.4217,
+          "world_m": [
+            9.59,
+            0.0,
+            10.1
+          ],
+          "distance_m": 23.92
+        },
+        {
+          "id": "pico_fronton",
+          "u": 0.3625,
+          "v": 0.3008,
+          "world_m": [
+            9.59,
+            0.0,
+            13.78
+          ],
+          "distance_m": 25.04
+        },
+        {
+          "id": "puerta_izq",
+          "u": 0.2253,
+          "v": 0.7462,
+          "world_m": [
+            2.72,
+            0.0,
+            1.85
+          ],
+          "distance_m": 25.51
+        }
+      ]
+    },
+    {
+      "id": "I01",
+      "blender_camera_name": "Cam_Foto_I01",
+      "zone": "interior",
+      "group": "interior_ingreso_nave",
+      "priority": "alta",
+      "title": "Nártex / Pórtico Interior (Diagonal Puertas y Coro)",
+      "instructions_es": "Recién ingresado mirando en diagonal hacia puertas interiores, cancel/mampara, pilas de agua bendita y arranque del coro.",
+      "assets": {
+        "reference_render": "renders/I01.jpg",
+        "transparent_edge_overlay": "overlays/I01_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I01_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 7.8,
+        "y": 7.2,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 3.5,
+        "y": 0.4,
+        "z": 2.3
+      },
+      "distance_to_target_m": 8.07,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 212.31,
+        "pitch": 4.62,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 70
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_izq_int",
+          "u": 0.5388,
+          "v": 0.538,
+          "world_m": [
+            2.72,
+            0.4,
+            1.85
+          ],
+          "distance_m": 8.45
+        }
+      ]
+    },
+    {
+      "id": "I23",
+      "blender_camera_name": "Cam_Foto_I23",
+      "zone": "interior",
+      "group": "interior_ingreso_nave",
+      "priority": "alta",
+      "title": "Detalle Puerta Principal desde el Interior (Arte y Cancel)",
+      "instructions_es": "Recto frente a la cara interior de la puerta principal (~4.8 m). Captura tallas interiores, cancel de madera/vidrio y travesaño.",
+      "assets": {
+        "reference_render": "renders/I23.jpg",
+        "transparent_edge_overlay": "overlays/I23_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I23_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 5.2,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 0.35,
+        "z": 2.35
+      },
+      "distance_to_target_m": 4.9,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 180.0,
+        "pitch": 8.21,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 26.0,
+        "hfov_deg": 69.39,
+        "vfov_deg": 54.88,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_central_int",
+          "u": 0.5007,
+          "v": 0.4986,
+          "world_m": [
+            9.6,
+            0.4,
+            2.35
+          ],
+          "distance_m": 4.85
+        }
+      ]
+    },
+    {
+      "id": "I24",
+      "blender_camera_name": "Cam_Foto_I24",
+      "zone": "interior",
+      "group": "interior_ingreso_nave",
+      "priority": "media",
+      "title": "Puerta Lateral Derecha y Vestíbulo Interior",
+      "instructions_es": "Frente a la cara interior de la puerta lateral derecha (~4.8 m). Captura reja vista en contraluz, marco interior y muros del nártex.",
+      "assets": {
+        "reference_render": "renders/I24.jpg",
+        "transparent_edge_overlay": "overlays/I24_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I24_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 16.2,
+        "y": 5.2,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 16.74,
+        "y": 0.35,
+        "z": 2.0
+      },
+      "distance_to_target_m": 4.89,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 173.65,
+        "pitch": 4.1,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 24.0,
+        "hfov_deg": 73.74,
+        "vfov_deg": 58.72,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": [
+        {
+          "id": "puerta_der_int",
+          "u": 0.4999,
+          "v": 0.5269,
+          "world_m": [
+            16.74,
+            0.4,
+            1.85
+          ],
+          "distance_m": 4.83
+        }
+      ]
+    },
+    {
+      "id": "I02",
+      "blender_camera_name": "Cam_Foto_I02",
+      "zone": "interior",
+      "group": "interior_ingreso_nave",
+      "priority": "alta",
+      "title": "Nave Central Completa hacia Altar Mayor (Desde Ingreso)",
+      "instructions_es": "Centrado en el pasillo principal tras pasar el coro. Alinea ambas filas de columnas en fuga simétrica hacia el altar mayor.",
+      "assets": {
+        "reference_render": "renders/I02.jpg",
+        "transparent_edge_overlay": "overlays/I02_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I02_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 11.2,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 48.0,
+        "z": 3.8
+      },
+      "distance_to_target_m": 36.86,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 3.34,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_izq_media",
+          "u": 0.3041,
+          "v": 0.4517,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 11.87
+        },
+        {
+          "id": "col_der_media",
+          "u": 0.6954,
+          "v": 0.4517,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 11.87
+        },
+        {
+          "id": "col_izq_crucero",
+          "u": 0.4121,
+          "v": 0.4998,
+          "world_m": [
+            4.95,
+            37.6,
+            3.2
+          ],
+          "distance_m": 26.45
+        },
+        {
+          "id": "col_der_crucero",
+          "u": 0.5877,
+          "v": 0.4998,
+          "world_m": [
+            14.24,
+            37.6,
+            3.2
+          ],
+          "distance_m": 26.45
+        },
+        {
+          "id": "altar_mayor",
+          "u": 0.4999,
+          "v": 0.534,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 36.55
+        }
+      ]
+    },
+    {
+      "id": "I03",
+      "blender_camera_name": "Cam_Foto_I03",
+      "zone": "interior",
+      "group": "interior_ingreso_nave",
+      "priority": "alta",
+      "title": "Nave Central — Tramo Medio hacia Crucero y Presbiterio",
+      "instructions_es": "A mitad del pasillo central con lente 1x. Encaja columnatas, lámparas colgantes, crucero y presbiterio sin distorsión angular.",
+      "assets": {
+        "reference_render": "renders/I03.jpg",
+        "transparent_edge_overlay": "overlays/I03_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I03_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 25.0,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 48.5,
+        "z": 3.8
+      },
+      "distance_to_target_m": 23.6,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 5.23,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 24.0,
+        "hfov_deg": 73.74,
+        "vfov_deg": 58.72,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_izq_crucero",
+          "u": 0.2557,
+          "v": 0.4723,
+          "world_m": [
+            4.95,
+            37.6,
+            3.2
+          ],
+          "distance_m": 12.69
+        },
+        {
+          "id": "col_der_crucero",
+          "u": 0.7438,
+          "v": 0.4723,
+          "world_m": [
+            14.24,
+            37.6,
+            3.2
+          ],
+          "distance_m": 12.69
+        },
+        {
+          "id": "altar_mayor",
+          "u": 0.4999,
+          "v": 0.5707,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 22.73
+        },
+        {
+          "id": "retablo_centro",
+          "u": 0.4999,
+          "v": 0.5184,
+          "world_m": [
+            9.6,
+            52.6,
+            3.6
+          ],
+          "distance_m": 27.66
+        },
+        {
+          "id": "cruz_retablo",
+          "u": 0.4999,
+          "v": 0.4355,
+          "world_m": [
+            9.6,
+            52.55,
+            6.2
+          ],
+          "distance_m": 27.85
+        }
+      ]
+    },
+    {
+      "id": "I04",
+      "blender_camera_name": "Cam_Foto_I04",
+      "zone": "interior",
+      "group": "interior_ingreso_nave",
+      "priority": "alta",
+      "title": "Contraplano desde Mitad de Nave hacia Coro y Vitral",
+      "instructions_es": "Desde mitad de la nave mirando hacia la salida (Sur). Alinea el balcón del coro, columnas frontales, puertas y vitral triangular.",
+      "assets": {
+        "reference_render": "renders/I04.jpg",
+        "transparent_edge_overlay": "overlays/I04_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I04_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 26.5,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 0.5,
+        "z": 6.4
+      },
+      "distance_to_target_m": 26.43,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 180.0,
+        "pitch": 10.35,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_izq_del",
+          "u": 0.6745,
+          "v": 0.5429,
+          "world_m": [
+            4.95,
+            13.24,
+            3.2
+          ],
+          "distance_m": 13.32
+        },
+        {
+          "id": "col_der_del",
+          "u": 0.3259,
+          "v": 0.5429,
+          "world_m": [
+            14.24,
+            13.24,
+            3.2
+          ],
+          "distance_m": 13.32
+        },
+        {
+          "id": "coro_baranda",
+          "u": 0.5001,
+          "v": 0.4962,
+          "world_m": [
+            9.6,
+            8.2,
+            5.1
+          ],
+          "distance_m": 18.62
+        },
+        {
+          "id": "puerta_izq_int",
+          "u": 0.6337,
+          "v": 0.6165,
+          "world_m": [
+            2.72,
+            0.4,
+            1.85
+          ],
+          "distance_m": 25.71
+        },
+        {
+          "id": "puerta_der_int",
+          "u": 0.3612,
+          "v": 0.6165,
+          "world_m": [
+            16.74,
+            0.4,
+            1.85
+          ],
+          "distance_m": 25.71
+        }
+      ]
+    },
+    {
+      "id": "I30",
+      "blender_camera_name": "Cam_Foto_I30",
+      "zone": "interior",
+      "group": "interior_ingreso_nave",
+      "priority": "alta",
+      "title": "Vista Maestra desde el Altar Mayor hacia Toda la Nave y Coro",
+      "instructions_es": "Parado detrás del altar mirando hacia la salida (Sur). Captura la cara posterior de todas las columnas, bancas, coro y vitral frontal.",
+      "assets": {
+        "reference_render": "renders/I30.jpg",
+        "transparent_edge_overlay": "overlays/I30_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I30_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 49.0,
+        "z": 2.55
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 6.0,
+        "z": 4.2
+      },
+      "distance_to_target_m": 43.03,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 180.0,
+        "pitch": 2.2,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": [
+        {
+          "id": "altar_mayor",
+          "u": 0.5021,
+          "v": 0.8833,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 1.17
+        },
+        {
+          "id": "col_izq_crucero",
+          "u": 0.7037,
+          "v": 0.4876,
+          "world_m": [
+            4.95,
+            37.6,
+            3.2
+          ],
+          "distance_m": 11.42
+        },
+        {
+          "id": "col_der_crucero",
+          "u": 0.2968,
+          "v": 0.4876,
+          "world_m": [
+            14.24,
+            37.6,
+            3.2
+          ],
+          "distance_m": 11.42
+        },
+        {
+          "id": "col_izq_media",
+          "u": 0.5894,
+          "v": 0.5089,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 26.01
+        },
+        {
+          "id": "col_der_media",
+          "u": 0.4108,
+          "v": 0.5089,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 26.01
+        }
+      ]
+    },
+    {
+      "id": "I05",
+      "blender_camera_name": "Cam_Foto_I05",
+      "zone": "interior",
+      "group": "interior_presbiterio",
+      "priority": "alta",
+      "title": "Presbiterio Completo — Gradas, Altar y Retablo",
+      "instructions_es": "Antes de las 5 gradas del presbiterio, centrado. Encaja gradas de mármol, altar mayor, ambón, sagrario y retablo completo.",
+      "assets": {
+        "reference_render": "renders/I05.jpg",
+        "transparent_edge_overlay": "overlays/I05_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I05_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 36.5,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 52.5,
+        "z": 4.5
+      },
+      "distance_to_target_m": 16.25,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 10.1,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 24.0,
+        "hfov_deg": 73.74,
+        "vfov_deg": 58.72,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 78
+      },
+      "landmarks_2d": [
+        {
+          "id": "altar_mayor",
+          "u": 0.4997,
+          "v": 0.6365,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 11.17
+        },
+        {
+          "id": "retablo_centro",
+          "u": 0.4998,
+          "v": 0.5496,
+          "world_m": [
+            9.6,
+            52.6,
+            3.6
+          ],
+          "distance_m": 16.19
+        },
+        {
+          "id": "cruz_retablo",
+          "u": 0.4998,
+          "v": 0.4108,
+          "world_m": [
+            9.6,
+            52.55,
+            6.2
+          ],
+          "distance_m": 16.6
+        }
+      ]
+    },
+    {
+      "id": "I06",
+      "blender_camera_name": "Cam_Foto_I06",
+      "zone": "interior",
+      "group": "interior_presbiterio",
+      "priority": "alta",
+      "title": "Retablo Mayor Frontal Completo (Crucifijo y Hornacinas)",
+      "instructions_es": "Sobre el presbiterio mirando de frente al retablo completo. Captura composición total, columnas del retablo, imágenes y dorados.",
+      "assets": {
+        "reference_render": "renders/I06.jpg",
+        "transparent_edge_overlay": "overlays/I06_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I06_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 44.5,
+        "z": 2.55
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 52.6,
+        "z": 5.4
+      },
+      "distance_to_target_m": 8.59,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 19.38,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 30.0,
+        "hfov_deg": 61.93,
+        "vfov_deg": 48.46,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 78
+      },
+      "landmarks_2d": [
+        {
+          "id": "retablo_centro",
+          "u": 0.4995,
+          "v": 0.7361,
+          "world_m": [
+            9.6,
+            52.6,
+            3.6
+          ],
+          "distance_m": 7.99
+        },
+        {
+          "id": "cruz_retablo",
+          "u": 0.4995,
+          "v": 0.4027,
+          "world_m": [
+            9.6,
+            52.55,
+            6.2
+          ],
+          "distance_m": 8.81
+        }
+      ]
+    },
+    {
+      "id": "I25",
+      "blender_camera_name": "Cam_Foto_I25",
+      "zone": "interior",
+      "group": "interior_presbiterio",
+      "priority": "alta",
+      "title": "Macro Centro del Retablo — Sagrario / Hornacina Principal",
+      "instructions_es": "Acercamiento a ~4 m al centro bajo del retablo: captura sagrario, nicho central, tallas en relieve y acabados dorados/madera.",
+      "assets": {
+        "reference_render": "renders/I25.jpg",
+        "transparent_edge_overlay": "overlays/I25_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I25_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 48.6,
+        "z": 2.55
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 52.6,
+        "z": 3.3
+      },
+      "distance_to_target_m": 4.07,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 10.62,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 42.0,
+        "hfov_deg": 46.4,
+        "vfov_deg": 35.64,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.2,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "retablo_centro",
+          "u": 0.4986,
+          "v": 0.3888,
+          "world_m": [
+            9.6,
+            52.6,
+            3.6
+          ],
+          "distance_m": 4.12
+        }
+      ]
+    },
+    {
+      "id": "I26",
+      "blender_camera_name": "Cam_Foto_I26",
+      "zone": "interior",
+      "group": "interior_presbiterio",
+      "priority": "alta",
+      "title": "Macro Remate Superior del Retablo — Crucifijo y Corona",
+      "instructions_es": "Mirando hacia arriba al remate superior del retablo mayor: captura el crucifijo/imagen superior, arco de remate y luminarias altas.",
+      "assets": {
+        "reference_render": "renders/I26.jpg",
+        "transparent_edge_overlay": "overlays/I26_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I26_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 46.8,
+        "z": 2.55
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 52.6,
+        "z": 6.9
+      },
+      "distance_to_target_m": 7.25,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 36.87,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 40.0,
+        "hfov_deg": 48.46,
+        "vfov_deg": 37.3,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.2,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "cruz_retablo",
+          "u": 0.4992,
+          "v": 0.6156,
+          "world_m": [
+            9.6,
+            52.55,
+            6.2
+          ],
+          "distance_m": 6.79
+        }
+      ]
+    },
+    {
+      "id": "I27",
+      "blender_camera_name": "Cam_Foto_I27",
+      "zone": "interior",
+      "group": "interior_presbiterio",
+      "priority": "alta",
+      "title": "Macro Ala Izquierda del Retablo (Nichos e Imágenes)",
+      "instructions_es": "Frente al costado izquierdo del retablo mayor: captura estatuas, hornacinas laterales, columnillas y molduras.",
+      "assets": {
+        "reference_render": "renders/I27.jpg",
+        "transparent_edge_overlay": "overlays/I27_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I27_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 7.6,
+        "y": 48.2,
+        "z": 2.55
+      },
+      "target_local_m": {
+        "x": 7.6,
+        "y": 52.6,
+        "z": 4.2
+      },
+      "distance_to_target_m": 4.7,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 20.56,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 38.0,
+        "hfov_deg": 50.69,
+        "vfov_deg": 39.12,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.2,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": []
+    },
+    {
+      "id": "I28",
+      "blender_camera_name": "Cam_Foto_I28",
+      "zone": "interior",
+      "group": "interior_presbiterio",
+      "priority": "alta",
+      "title": "Macro Ala Derecha del Retablo (Nichos e Imágenes)",
+      "instructions_es": "Frente al costado derecho del retablo mayor: captura imágenes derechas, tallas simétricas y detalles ornamentales.",
+      "assets": {
+        "reference_render": "renders/I28.jpg",
+        "transparent_edge_overlay": "overlays/I28_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I28_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 11.6,
+        "y": 48.2,
+        "z": 2.55
+      },
+      "target_local_m": {
+        "x": 11.6,
+        "y": 52.6,
+        "z": 4.2
+      },
+      "distance_to_target_m": 4.7,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 20.56,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 38.0,
+        "hfov_deg": 50.69,
+        "vfov_deg": 39.12,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.2,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": []
+    },
+    {
+      "id": "I07",
+      "blender_camera_name": "Cam_Foto_I07",
+      "zone": "interior",
+      "group": "interior_presbiterio",
+      "priority": "alta",
+      "title": "Mesa del Altar Mayor y Gradas del Presbiterio",
+      "instructions_es": "Al inicio de las gradas mirando a la mesa del altar: captura el conjunto de escalones, alfombra/mármol y mesa litúrgica.",
+      "assets": {
+        "reference_render": "renders/I07.jpg",
+        "transparent_edge_overlay": "overlays/I07_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I07_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 42.2,
+        "z": 1.85
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 47.8,
+        "z": 1.45
+      },
+      "distance_to_target_m": 5.61,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": -4.09,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 32.0,
+        "hfov_deg": 58.72,
+        "vfov_deg": 45.75,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "altar_mayor",
+          "u": 0.4992,
+          "v": 0.4004,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 5.58
+        },
+        {
+          "id": "retablo_centro",
+          "u": 0.4996,
+          "v": 0.2125,
+          "world_m": [
+            9.6,
+            52.6,
+            3.6
+          ],
+          "distance_m": 10.25
+        }
+      ]
+    },
+    {
+      "id": "I29",
+      "blender_camera_name": "Cam_Foto_I29",
+      "zone": "interior",
+      "group": "interior_presbiterio",
+      "priority": "alta",
+      "title": "Macro Frontal de la Mesa del Altar (Relieve y Mármol)",
+      "instructions_es": "Acercamiento a ~2.8 m recto al frente de la mesa del altar: captura tallado frontal, relieves, mantel, candelabros y textura del mármol.",
+      "assets": {
+        "reference_render": "renders/I29.jpg",
+        "transparent_edge_overlay": "overlays/I29_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I29_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 44.8,
+        "z": 2.1
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 47.8,
+        "z": 1.48
+      },
+      "distance_to_target_m": 3.06,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": -11.68,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 38.0,
+        "hfov_deg": 50.69,
+        "vfov_deg": 39.12,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.0,
+        "min_alignment_score_pct": 78
+      },
+      "landmarks_2d": [
+        {
+          "id": "altar_mayor",
+          "u": 0.4982,
+          "v": 0.2961,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 2.97
+        }
+      ]
+    },
+    {
+      "id": "I08",
+      "blender_camera_name": "Cam_Foto_I08",
+      "zone": "interior",
+      "group": "interior_presbiterio",
+      "priority": "alta",
+      "title": "Presbiterio — Costado Izquierdo (Ambón, Sede e Imágenes)",
+      "instructions_es": "Diagonal desde derecha del crucero hacia lado izquierdo del presbiterio: ambón, sede, estatuas y acceso izquierdo a sacristía.",
+      "assets": {
+        "reference_render": "renders/I08.jpg",
+        "transparent_edge_overlay": "overlays/I08_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I08_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 12.8,
+        "y": 41.2,
+        "z": 1.85
+      },
+      "target_local_m": {
+        "x": 5.5,
+        "y": 49.5,
+        "z": 3.2
+      },
+      "distance_to_target_m": 11.14,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 318.67,
+        "pitch": 6.96,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 26.0,
+        "hfov_deg": 69.39,
+        "vfov_deg": 54.88,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "altar_mayor",
+          "u": 0.7006,
+          "v": 0.6079,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 7.03
+        },
+        {
+          "id": "retablo_centro",
+          "u": 0.8422,
+          "v": 0.4606,
+          "world_m": [
+            9.6,
+            52.6,
+            3.6
+          ],
+          "distance_m": 10.81
+        },
+        {
+          "id": "cruz_retablo",
+          "u": 0.8315,
+          "v": 0.237,
+          "world_m": [
+            9.6,
+            52.55,
+            6.2
+          ],
+          "distance_m": 11.09
+        }
+      ]
+    },
+    {
+      "id": "I09",
+      "blender_camera_name": "Cam_Foto_I09",
+      "zone": "interior",
+      "group": "interior_presbiterio",
+      "priority": "alta",
+      "title": "Presbiterio — Costado Derecho (Sagrario, Sacristía e Imágenes)",
+      "instructions_es": "Diagonal desde izquierda del crucero hacia lado derecho del presbiterio: sagrario, mobiliario litúrgico y puerta derecha.",
+      "assets": {
+        "reference_render": "renders/I09.jpg",
+        "transparent_edge_overlay": "overlays/I09_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I09_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 6.4,
+        "y": 41.2,
+        "z": 1.85
+      },
+      "target_local_m": {
+        "x": 13.8,
+        "y": 49.5,
+        "z": 3.2
+      },
+      "distance_to_target_m": 11.2,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 41.72,
+        "pitch": 6.92,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 26.0,
+        "hfov_deg": 69.39,
+        "vfov_deg": 54.88,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "altar_mayor",
+          "u": 0.2932,
+          "v": 0.6072,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 7.01
+        },
+        {
+          "id": "retablo_centro",
+          "u": 0.1511,
+          "v": 0.4593,
+          "world_m": [
+            9.6,
+            52.6,
+            3.6
+          ],
+          "distance_m": 10.77
+        },
+        {
+          "id": "cruz_retablo",
+          "u": 0.162,
+          "v": 0.2349,
+          "world_m": [
+            9.6,
+            52.55,
+            6.2
+          ],
+          "distance_m": 11.05
+        }
+      ]
+    },
+    {
+      "id": "I31",
+      "blender_camera_name": "Cam_Foto_I31",
+      "zone": "interior",
+      "group": "interior_vitrales",
+      "priority": "alta",
+      "title": "Vitral Lateral Oeste — Ventana 1 (Tramo Delantero)",
+      "instructions_es": "Recto frente al primer vitral lateral izquierdo (~4.5 m). Extrae diseño exacto de este vitral, marco interior y pintura del muro.",
+      "assets": {
+        "reference_render": "renders/I31.jpg",
+        "transparent_edge_overlay": "overlays/I31_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I31_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 4.8,
+        "y": 11.21,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 0.23,
+        "y": 11.21,
+        "z": 3.55
+      },
+      "distance_to_target_m": 4.95,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 270.0,
+        "pitch": 22.58,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 32.0,
+        "hfov_deg": 58.72,
+        "vfov_deg": 45.75,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "vitral_oeste_1",
+          "u": 0.5,
+          "v": 0.5,
+          "world_m": [
+            0.23,
+            11.21,
+            3.55
+          ],
+          "distance_m": 4.95
+        }
+      ]
+    },
+    {
+      "id": "I15",
+      "blender_camera_name": "Cam_Foto_I15",
+      "zone": "interior",
+      "group": "interior_vitrales",
+      "priority": "alta",
+      "title": "Vitral Lateral Oeste — Ventana 3 (Tramo Medio + Vía Crucis)",
+      "instructions_es": "Recto frente al vitral central izquierdo (~4.5 m). Captura el vitral retroiluminado, alféizar y estación del Vía Crucis.",
+      "assets": {
+        "reference_render": "renders/I15.jpg",
+        "transparent_edge_overlay": "overlays/I15_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I15_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 4.8,
+        "y": 25.85,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 0.23,
+        "y": 25.85,
+        "z": 3.55
+      },
+      "distance_to_target_m": 4.95,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 270.0,
+        "pitch": 22.58,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 32.0,
+        "hfov_deg": 58.72,
+        "vfov_deg": 45.75,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "vitral_oeste_3",
+          "u": 0.5,
+          "v": 0.5,
+          "world_m": [
+            0.23,
+            25.85,
+            3.55
+          ],
+          "distance_m": 4.95
+        }
+      ]
+    },
+    {
+      "id": "I32",
+      "blender_camera_name": "Cam_Foto_I32",
+      "zone": "interior",
+      "group": "interior_vitrales",
+      "priority": "media",
+      "title": "Vitral Lateral Oeste — Ventana 4 (Crujía Media-Fondo)",
+      "instructions_es": "Recto frente al cuarto vitral lateral izquierdo (~4.5 m) para documentar variaciones iconográficas entre vitrales.",
+      "assets": {
+        "reference_render": "renders/I32.jpg",
+        "transparent_edge_overlay": "overlays/I32_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I32_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 4.8,
+        "y": 30.84,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 0.23,
+        "y": 30.84,
+        "z": 3.55
+      },
+      "distance_to_target_m": 4.95,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 270.0,
+        "pitch": 22.58,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 32.0,
+        "hfov_deg": 58.72,
+        "vfov_deg": 45.75,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "vitral_oeste_4",
+          "u": 0.5,
+          "v": 0.5,
+          "world_m": [
+            0.23,
+            30.84,
+            3.55
+          ],
+          "distance_m": 4.95
+        }
+      ]
+    },
+    {
+      "id": "I33",
+      "blender_camera_name": "Cam_Foto_I33",
+      "zone": "interior",
+      "group": "interior_vitrales",
+      "priority": "alta",
+      "title": "Vitral Lateral Oeste — Ventana 6 (Junto al Presbiterio)",
+      "instructions_es": "Recto frente al vitral cercano al presbiterio (~4.5 m). Captura iluminación lateral del altar y acabado de muros del fondo.",
+      "assets": {
+        "reference_render": "renders/I33.jpg",
+        "transparent_edge_overlay": "overlays/I33_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I33_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 4.8,
+        "y": 45.93,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 0.23,
+        "y": 45.93,
+        "z": 3.55
+      },
+      "distance_to_target_m": 4.95,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 270.0,
+        "pitch": 22.58,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 32.0,
+        "hfov_deg": 58.72,
+        "vfov_deg": 45.75,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 76
+      },
+      "landmarks_2d": [
+        {
+          "id": "vitral_oeste_6",
+          "u": 0.5,
+          "v": 0.5,
+          "world_m": [
+            0.23,
+            45.93,
+            3.55
+          ],
+          "distance_m": 4.95
+        }
+      ]
+    },
+    {
+      "id": "I34",
+      "blender_camera_name": "Cam_Foto_I34",
+      "zone": "interior",
+      "group": "interior_vitrales",
+      "priority": "alta",
+      "title": "Vitrales Altos del Claristorio — Muro Superior Izquierdo (Oeste)",
+      "instructions_es": "Desde el borde derecho del pasillo central apuntando arriba a los vitrales altos del lado izquierdo: captura arcos y color del claristorio.",
+      "assets": {
+        "reference_render": "renders/I34.jpg",
+        "transparent_edge_overlay": "overlays/I34_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I34_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 12.6,
+        "y": 25.43,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 4.95,
+        "y": 25.43,
+        "z": 8.85
+      },
+      "distance_to_target_m": 10.51,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 270.0,
+        "pitch": 43.26,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 28.0,
+        "hfov_deg": 65.47,
+        "vfov_deg": 51.48,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": []
+    },
+    {
+      "id": "I35",
+      "blender_camera_name": "Cam_Foto_I35",
+      "zone": "interior",
+      "group": "interior_vitrales",
+      "priority": "alta",
+      "title": "Vitrales Altos del Claristorio — Muro Superior Derecho (Este)",
+      "instructions_es": "Desde el borde izquierdo del pasillo central apuntando arriba a los vitrales altos del lado derecho (claristorio Este).",
+      "assets": {
+        "reference_render": "renders/I35.jpg",
+        "transparent_edge_overlay": "overlays/I35_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I35_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 6.6,
+        "y": 25.43,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 14.24,
+        "y": 25.43,
+        "z": 8.85
+      },
+      "distance_to_target_m": 10.5,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 90.0,
+        "pitch": 43.3,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 28.0,
+        "hfov_deg": 65.47,
+        "vfov_deg": 51.48,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": []
+    },
+    {
+      "id": "I12",
+      "blender_camera_name": "Cam_Foto_I12",
+      "zone": "interior",
+      "group": "interior_columnas_diagonales",
+      "priority": "alta",
+      "title": "Detalle Columna Central (Fuste, Capitel y Arranque de Arcos)",
+      "instructions_es": "Acercamiento en diagonal a una columna del eje B: captura fuste, moldura del capitel, viga/arco longitudinal y acabado.",
+      "assets": {
+        "reference_render": "renders/I12.jpg",
+        "transparent_edge_overlay": "overlays/I12_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I12_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 8.5,
+        "y": 19.8,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 4.95,
+        "y": 23.0,
+        "z": 3.6
+      },
+      "distance_to_target_m": 5.16,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 312.03,
+        "pitch": 22.2,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 28.0,
+        "hfov_deg": 65.47,
+        "vfov_deg": 51.48,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 75
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_izq_media",
+          "u": 0.5,
+          "v": 0.5767,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 5.01
+        }
+      ]
+    },
+    {
+      "id": "I40",
+      "blender_camera_name": "Cam_Foto_I40",
+      "zone": "interior",
+      "group": "interior_columnas_diagonales",
+      "priority": "alta",
+      "title": "Detalle Base de Columna, Zócalo, Piso y Arranque de Bancas",
+      "instructions_es": "Acercamiento hacia abajo a la basa de columna y piso: captura pedestal, zócalo de mármol/granito, encuentro con piso y bancas.",
+      "assets": {
+        "reference_render": "renders/I40.jpg",
+        "transparent_edge_overlay": "overlays/I40_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I40_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 7.5,
+        "y": 25.2,
+        "z": 1.35
+      },
+      "target_local_m": {
+        "x": 4.95,
+        "y": 27.86,
+        "z": 0.65
+      },
+      "distance_to_target_m": 3.75,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 316.21,
+        "pitch": -10.76,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 32.0,
+        "hfov_deg": 58.72,
+        "vfov_deg": 45.75,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 75
+      },
+      "landmarks_2d": []
+    },
+    {
+      "id": "I36",
+      "blender_camera_name": "Cam_Foto_I36",
+      "zone": "interior",
+      "group": "interior_columnas_diagonales",
+      "priority": "alta",
+      "title": "Entre Columnas Izquierdas — Diagonal hacia Nave Derecha",
+      "instructions_es": "Asomándote entre las columnas del eje B (tramo delantero) mirando en diagonal hacia el centro y la nave derecha.",
+      "assets": {
+        "reference_render": "renders/I36.jpg",
+        "transparent_edge_overlay": "overlays/I36_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I36_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 4.0,
+        "y": 15.6,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 16.5,
+        "y": 32.0,
+        "z": 3.4
+      },
+      "distance_to_target_m": 20.69,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 37.31,
+        "pitch": 4.85,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 20.0,
+        "hfov_deg": 83.97,
+        "vfov_deg": 68.04,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_izq_media",
+          "u": 0.1845,
+          "v": 0.3875,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 6.57
+        },
+        {
+          "id": "col_der_media",
+          "u": 0.6669,
+          "v": 0.4683,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 12.18
+        },
+        {
+          "id": "col_izq_crucero",
+          "u": 0.1147,
+          "v": 0.4993,
+          "world_m": [
+            4.95,
+            37.6,
+            3.2
+          ],
+          "distance_m": 18.14
+        },
+        {
+          "id": "col_der_crucero",
+          "u": 0.3786,
+          "v": 0.5143,
+          "world_m": [
+            14.24,
+            37.6,
+            3.2
+          ],
+          "distance_m": 23.75
+        },
+        {
+          "id": "altar_mayor",
+          "u": 0.2105,
+          "v": 0.5559,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 28.92
+        }
+      ]
+    },
+    {
+      "id": "I37",
+      "blender_camera_name": "Cam_Foto_I37",
+      "zone": "interior",
+      "group": "interior_columnas_diagonales",
+      "priority": "alta",
+      "title": "Entre Columnas Derechas — Diagonal hacia Vitrales Oeste",
+      "instructions_es": "Entre las columnas del eje C (tramo medio) mirando en diagonal hacia atrás-izquierda: captura columnata y vitrales Oeste a través de los arcos.",
+      "assets": {
+        "reference_render": "renders/I37.jpg",
+        "transparent_edge_overlay": "overlays/I37_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I37_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 15.2,
+        "y": 25.4,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 1.2,
+        "y": 14.0,
+        "z": 3.4
+      },
+      "distance_to_target_m": 18.14,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 230.84,
+        "pitch": 5.54,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 20.0,
+        "hfov_deg": 83.97,
+        "vfov_deg": 68.04,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_der_media",
+          "u": 0.2094,
+          "v": 0.0909,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 2.4
+        },
+        {
+          "id": "col_izq_media",
+          "u": 0.7677,
+          "v": 0.4513,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 9.57
+        },
+        {
+          "id": "coro_baranda",
+          "u": 0.1481,
+          "v": 0.4058,
+          "world_m": [
+            9.6,
+            8.2,
+            5.1
+          ],
+          "distance_m": 15.47
+        },
+        {
+          "id": "col_izq_del",
+          "u": 0.3954,
+          "v": 0.4983,
+          "world_m": [
+            4.95,
+            13.24,
+            3.2
+          ],
+          "distance_m": 15.7
+        },
+        {
+          "id": "puerta_central_int",
+          "u": 0.0621,
+          "v": 0.5459,
+          "world_m": [
+            9.6,
+            0.4,
+            2.35
+          ],
+          "distance_m": 20.11
+        }
+      ]
+    },
+    {
+      "id": "I38",
+      "blender_camera_name": "Cam_Foto_I38",
+      "zone": "interior",
+      "group": "interior_columnas_diagonales",
+      "priority": "alta",
+      "title": "Desde Crucero Izquierdo — Diagonal Entre Columnas hacia Ingreso",
+      "instructions_es": "Desde el fondo izquierdo (crucero Oeste) mirando en diagonal entre columnas hacia la entrada y el coro — revela toda la espacialidad interior.",
+      "assets": {
+        "reference_render": "renders/I38.jpg",
+        "transparent_edge_overlay": "overlays/I38_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I38_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 3.2,
+        "y": 40.3,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 14.5,
+        "y": 10.0,
+        "z": 3.4
+      },
+      "distance_to_target_m": 32.39,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 159.55,
+        "pitch": 3.1,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_izq_crucero",
+          "u": 0.3919,
+          "v": 0.2147,
+          "world_m": [
+            4.95,
+            37.6,
+            3.2
+          ],
+          "distance_m": 3.22
+        },
+        {
+          "id": "col_izq_media",
+          "u": 0.6305,
+          "v": 0.4748,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 16.88
+        },
+        {
+          "id": "col_der_media",
+          "u": 0.3932,
+          "v": 0.4846,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 20.12
+        },
+        {
+          "id": "col_izq_del",
+          "u": 0.6502,
+          "v": 0.4963,
+          "world_m": [
+            4.95,
+            13.24,
+            3.2
+          ],
+          "distance_m": 26.01
+        },
+        {
+          "id": "col_der_del",
+          "u": 0.4848,
+          "v": 0.5007,
+          "world_m": [
+            14.24,
+            13.24,
+            3.2
+          ],
+          "distance_m": 29.25
+        }
+      ]
+    },
+    {
+      "id": "I39",
+      "blender_camera_name": "Cam_Foto_I39",
+      "zone": "interior",
+      "group": "interior_columnas_diagonales",
+      "priority": "alta",
+      "title": "Desde Crucero Derecho — Diagonal Entre Columnas hacia Ingreso",
+      "instructions_es": "Desde el fondo derecho (crucero Este) mirando en diagonal entre columnas hacia el ingreso y el muro de vitrales Oeste.",
+      "assets": {
+        "reference_render": "renders/I39.jpg",
+        "transparent_edge_overlay": "overlays/I39_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I39_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 16.0,
+        "y": 40.3,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 2.5,
+        "y": 10.0,
+        "z": 3.4
+      },
+      "distance_to_target_m": 33.22,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 204.02,
+        "pitch": 3.02,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_der_crucero",
+          "u": 0.578,
+          "v": 0.2177,
+          "world_m": [
+            14.24,
+            37.6,
+            3.2
+          ],
+          "distance_m": 3.26
+        },
+        {
+          "id": "vitral_oeste_4",
+          "u": 0.8486,
+          "v": 0.4514,
+          "world_m": [
+            0.23,
+            30.84,
+            3.55
+          ],
+          "distance_m": 15.14
+        },
+        {
+          "id": "col_der_media",
+          "u": 0.3361,
+          "v": 0.4728,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 16.58
+        },
+        {
+          "id": "vitral_oeste_3",
+          "u": 0.7165,
+          "v": 0.4708,
+          "world_m": [
+            0.23,
+            25.85,
+            3.55
+          ],
+          "distance_m": 19.69
+        },
+        {
+          "id": "col_izq_media",
+          "u": 0.575,
+          "v": 0.4843,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 20.35
+        }
+      ]
+    },
+    {
+      "id": "I10",
+      "blender_camera_name": "Cam_Foto_I10",
+      "zone": "interior",
+      "group": "interior_cubiertas_cupula",
+      "priority": "alta",
+      "title": "Cúpula del Crucero — Contrapicado Vertical (Tambor y Pechinas)",
+      "instructions_es": "En el crucero inclinando el celular ~75° hacia arriba. Alinea octágono de la cúpula, 8 ventanas del tambor, pechinas y molduras.",
+      "assets": {
+        "reference_render": "renders/I10.jpg",
+        "transparent_edge_overlay": "overlays/I10_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I10_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 36.2,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 40.3,
+        "z": 16.8
+      },
+      "distance_to_target_m": 15.69,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 74.86,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 16.0,
+        "hfov_deg": 96.73,
+        "vfov_deg": 80.31,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 70
+      },
+      "landmarks_2d": [
+        {
+          "id": "cupula_interior",
+          "u": 0.4997,
+          "v": 0.5163,
+          "world_m": [
+            9.59,
+            40.27,
+            15.2
+          ],
+          "distance_m": 14.14
+        }
+      ]
+    },
+    {
+      "id": "I11",
+      "blender_camera_name": "Cam_Foto_I11",
+      "zone": "interior",
+      "group": "interior_cubiertas_cupula",
+      "priority": "alta",
+      "title": "Cubierta Nave Central — Del Ingreso hacia la Cúpula",
+      "instructions_es": "En el pasillo central mirando +32° hacia arriba-adelante: artesonado/vigas del cielo raso, claristorio y lámparas colgantes.",
+      "assets": {
+        "reference_render": "renders/I11.jpg",
+        "transparent_edge_overlay": "overlays/I11_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I11_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 19.5,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 34.0,
+        "z": 10.6
+      },
+      "distance_to_target_m": 17.04,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": 31.68,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_izq_crucero",
+          "u": 0.3566,
+          "v": 0.8366,
+          "world_m": [
+            4.95,
+            37.6,
+            3.2
+          ],
+          "distance_m": 16.22
+        },
+        {
+          "id": "col_der_crucero",
+          "u": 0.6431,
+          "v": 0.8366,
+          "world_m": [
+            14.24,
+            37.6,
+            3.2
+          ],
+          "distance_m": 16.22
+        },
+        {
+          "id": "altar_mayor",
+          "u": 0.4999,
+          "v": 0.9028,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 24.22
+        },
+        {
+          "id": "cupula_interior",
+          "u": 0.4998,
+          "v": 0.4833,
+          "world_m": [
+            9.59,
+            40.27,
+            15.2
+          ],
+          "distance_m": 24.79
+        },
+        {
+          "id": "retablo_centro",
+          "u": 0.4999,
+          "v": 0.8592,
+          "world_m": [
+            9.6,
+            52.6,
+            3.6
+          ],
+          "distance_m": 29.19
+        }
+      ]
+    },
+    {
+      "id": "I41",
+      "blender_camera_name": "Cam_Foto_I41",
+      "zone": "interior",
+      "group": "interior_cubiertas_cupula",
+      "priority": "alta",
+      "title": "Cubierta Nave Central — Desde el Crucero hacia el Coro",
+      "instructions_es": "Desde el crucero mirando hacia arriba-atrás (Sur): captura la cubierta completa, vigas transversales, claristorio y unión con el coro.",
+      "assets": {
+        "reference_render": "renders/I41.jpg",
+        "transparent_edge_overlay": "overlays/I41_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I41_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 37.5,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 12.0,
+        "z": 10.6
+      },
+      "distance_to_target_m": 27.03,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 180.0,
+        "pitch": 19.34,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_izq_media",
+          "u": 0.6638,
+          "v": 0.6568,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 14.2
+        },
+        {
+          "id": "col_der_media",
+          "u": 0.3366,
+          "v": 0.6568,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 14.2
+        },
+        {
+          "id": "col_izq_del",
+          "u": 0.5993,
+          "v": 0.6872,
+          "world_m": [
+            4.95,
+            13.24,
+            3.2
+          ],
+          "distance_m": 23.4
+        },
+        {
+          "id": "col_der_del",
+          "u": 0.4009,
+          "v": 0.6872,
+          "world_m": [
+            14.24,
+            13.24,
+            3.2
+          ],
+          "distance_m": 23.4
+        },
+        {
+          "id": "coro_baranda",
+          "u": 0.5001,
+          "v": 0.6493,
+          "world_m": [
+            9.6,
+            8.2,
+            5.1
+          ],
+          "distance_m": 28.79
+        }
+      ]
+    },
+    {
+      "id": "I42",
+      "blender_camera_name": "Cam_Foto_I42",
+      "zone": "interior",
+      "group": "interior_cubiertas_cupula",
+      "priority": "media",
+      "title": "Cubierta Nave Lateral Izquierda (Losa, Vigas y Ventanas)",
+      "instructions_es": "En la nave lateral Oeste inclinando arriba: captura losa/cielo raso lateral, vigas sobre columnas, molduras y parte alta de vitrales.",
+      "assets": {
+        "reference_render": "renders/I42.jpg",
+        "transparent_edge_overlay": "overlays/I42_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I42_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 2.5,
+        "y": 15.5,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 2.8,
+        "y": 34.0,
+        "z": 6.2
+      },
+      "distance_to_target_m": 19.05,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.93,
+        "pitch": 13.82,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 70
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_izq_media",
+          "u": 0.6514,
+          "v": 0.5256,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 7.69
+        },
+        {
+          "id": "col_izq_crucero",
+          "u": 0.5478,
+          "v": 0.6153,
+          "world_m": [
+            4.95,
+            37.6,
+            3.2
+          ],
+          "distance_m": 21.87
+        },
+        {
+          "id": "col_der_crucero",
+          "u": 0.7585,
+          "v": 0.6156,
+          "world_m": [
+            14.24,
+            37.6,
+            3.2
+          ],
+          "distance_m": 22.01
+        },
+        {
+          "id": "altar_mayor",
+          "u": 0.6042,
+          "v": 0.6581,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 31.54
+        },
+        {
+          "id": "retablo_centro",
+          "u": 0.5887,
+          "v": 0.6274,
+          "world_m": [
+            9.6,
+            52.6,
+            3.6
+          ],
+          "distance_m": 36.6
+        }
+      ]
+    },
+    {
+      "id": "I43",
+      "blender_camera_name": "Cam_Foto_I43",
+      "zone": "interior",
+      "group": "interior_cubiertas_cupula",
+      "priority": "media",
+      "title": "Cubierta Nave Lateral Derecha (Losa, Vigas y Arco Capilla)",
+      "instructions_es": "En la nave lateral Este inclinando arriba: captura losa lateral derecha, vigas, iluminación y transición hacia la capilla de bóvedas.",
+      "assets": {
+        "reference_render": "renders/I43.jpg",
+        "transparent_edge_overlay": "overlays/I43_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I43_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 16.8,
+        "y": 15.5,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 16.5,
+        "y": 36.0,
+        "z": 6.2
+      },
+      "distance_to_target_m": 21.0,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 359.16,
+        "pitch": 12.51,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 70
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_der_media",
+          "u": 0.3408,
+          "v": 0.5104,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 7.69
+        },
+        {
+          "id": "col_der_crucero",
+          "u": 0.449,
+          "v": 0.5997,
+          "world_m": [
+            14.24,
+            37.6,
+            3.2
+          ],
+          "distance_m": 21.95
+        },
+        {
+          "id": "col_izq_crucero",
+          "u": 0.239,
+          "v": 0.6,
+          "world_m": [
+            4.95,
+            37.6,
+            3.2
+          ],
+          "distance_m": 22.08
+        },
+        {
+          "id": "altar_mayor",
+          "u": 0.3938,
+          "v": 0.6421,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 31.69
+        },
+        {
+          "id": "retablo_centro",
+          "u": 0.4093,
+          "v": 0.6117,
+          "world_m": [
+            9.6,
+            52.6,
+            3.6
+          ],
+          "distance_m": 36.74
+        }
+      ]
+    },
+    {
+      "id": "I44",
+      "blender_camera_name": "Cam_Foto_I44",
+      "zone": "interior",
+      "group": "interior_cubiertas_cupula",
+      "priority": "alta",
+      "title": "Cubierta Capilla Lateral Este — Contrapicado Bóvedas y Cupulín",
+      "instructions_es": "Dentro de la capilla lateral apuntando hacia arriba: captura las 3 bóvedas de cañón, arcos fajones y el cupulín central.",
+      "assets": {
+        "reference_render": "renders/I44.jpg",
+        "transparent_edge_overlay": "overlays/I44_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I44_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 21.2,
+        "y": 40.3,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 24.5,
+        "y": 40.3,
+        "z": 7.2
+      },
+      "distance_to_target_m": 6.46,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 90.0,
+        "pitch": 59.26,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 16.0,
+        "hfov_deg": 96.73,
+        "vfov_deg": 80.31,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 70
+      },
+      "landmarks_2d": []
+    },
+    {
+      "id": "I13",
+      "blender_camera_name": "Cam_Foto_I13",
+      "zone": "interior",
+      "group": "interior_naves_capilla_coro",
+      "priority": "alta",
+      "title": "Nave Lateral Izquierda (Oeste) — Hacia el Presbiterio",
+      "instructions_es": "En la nave lateral izquierda mirando hacia el altar: fila de columnas, confesionarios, Vía Crucis y vitrales en fuga.",
+      "assets": {
+        "reference_render": "renders/I13.jpg",
+        "transparent_edge_overlay": "overlays/I13_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I13_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 2.5,
+        "y": 11.0,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 3.0,
+        "y": 42.0,
+        "z": 3.4
+      },
+      "distance_to_target_m": 31.05,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.92,
+        "pitch": 3.23,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_izq_media",
+          "u": 0.5932,
+          "v": 0.4521,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 12.11
+        },
+        {
+          "id": "vitral_oeste_3",
+          "u": 0.4158,
+          "v": 0.4525,
+          "world_m": [
+            0.23,
+            25.85,
+            3.55
+          ],
+          "distance_m": 14.89
+        },
+        {
+          "id": "vitral_oeste_4",
+          "u": 0.4349,
+          "v": 0.4738,
+          "world_m": [
+            0.23,
+            30.84,
+            3.55
+          ],
+          "distance_m": 19.88
+        },
+        {
+          "id": "col_izq_crucero",
+          "u": 0.5379,
+          "v": 0.4988,
+          "world_m": [
+            4.95,
+            37.6,
+            3.2
+          ],
+          "distance_m": 26.68
+        },
+        {
+          "id": "col_der_crucero",
+          "u": 0.7108,
+          "v": 0.4991,
+          "world_m": [
+            14.24,
+            37.6,
+            3.2
+          ],
+          "distance_m": 26.83
+        }
+      ]
+    },
+    {
+      "id": "I14",
+      "blender_camera_name": "Cam_Foto_I14",
+      "zone": "interior",
+      "group": "interior_naves_capilla_coro",
+      "priority": "media",
+      "title": "Nave Lateral Izquierda — Contraplano hacia la Entrada",
+      "instructions_es": "Desde el fondo de la nave izquierda mirando hacia la puerta frontal izquierda y el volumen interior de la torre.",
+      "assets": {
+        "reference_render": "renders/I14.jpg",
+        "transparent_edge_overlay": "overlays/I14_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I14_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 2.5,
+        "y": 38.0,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 3.0,
+        "y": 5.0,
+        "z": 3.0
+      },
+      "distance_to_target_m": 33.03,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 179.13,
+        "pitch": 2.34,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 20.0,
+        "hfov_deg": 83.97,
+        "vfov_deg": 68.04,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "vitral_oeste_4",
+          "u": 0.6836,
+          "v": 0.3346,
+          "world_m": [
+            0.23,
+            30.84,
+            3.55
+          ],
+          "distance_m": 7.2
+        },
+        {
+          "id": "vitral_oeste_3",
+          "u": 0.6119,
+          "v": 0.4147,
+          "world_m": [
+            0.23,
+            25.85,
+            3.55
+          ],
+          "distance_m": 12.18
+        },
+        {
+          "id": "col_izq_media",
+          "u": 0.4182,
+          "v": 0.4541,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 15.09
+        },
+        {
+          "id": "col_der_media",
+          "u": 0.08,
+          "v": 0.4548,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 15.23
+        },
+        {
+          "id": "col_izq_del",
+          "u": 0.4536,
+          "v": 0.484,
+          "world_m": [
+            4.95,
+            13.24,
+            3.2
+          ],
+          "distance_m": 24.84
+        }
+      ]
+    },
+    {
+      "id": "I16",
+      "blender_camera_name": "Cam_Foto_I16",
+      "zone": "interior",
+      "group": "interior_naves_capilla_coro",
+      "priority": "alta",
+      "title": "Nave Lateral Derecha (Este) — Hacia Capilla y Presbiterio",
+      "instructions_es": "Desde el inicio de la nave derecha mirando al fondo: captura muro Este, cuadros, bancas y encuentro con la capilla lateral.",
+      "assets": {
+        "reference_render": "renders/I16.jpg",
+        "transparent_edge_overlay": "overlays/I16_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I16_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 16.8,
+        "y": 11.0,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 16.5,
+        "y": 42.0,
+        "z": 3.4
+      },
+      "distance_to_target_m": 31.05,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 359.45,
+        "pitch": 3.23,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_der_media",
+          "u": 0.399,
+          "v": 0.452,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 12.09
+        },
+        {
+          "id": "col_der_crucero",
+          "u": 0.4568,
+          "v": 0.4988,
+          "world_m": [
+            14.24,
+            37.6,
+            3.2
+          ],
+          "distance_m": 26.67
+        },
+        {
+          "id": "col_izq_crucero",
+          "u": 0.2834,
+          "v": 0.499,
+          "world_m": [
+            4.95,
+            37.6,
+            3.2
+          ],
+          "distance_m": 26.76
+        },
+        {
+          "id": "altar_mayor",
+          "u": 0.407,
+          "v": 0.5327,
+          "world_m": [
+            9.6,
+            47.8,
+            1.92
+          ],
+          "distance_m": 36.82
+        },
+        {
+          "id": "retablo_centro",
+          "u": 0.4185,
+          "v": 0.5064,
+          "world_m": [
+            9.6,
+            52.6,
+            3.6
+          ],
+          "distance_m": 41.71
+        }
+      ]
+    },
+    {
+      "id": "I17",
+      "blender_camera_name": "Cam_Foto_I17",
+      "zone": "interior",
+      "group": "interior_naves_capilla_coro",
+      "priority": "media",
+      "title": "Nave Lateral Derecha — Contraplano hacia la Entrada",
+      "instructions_es": "Desde el crucero derecho mirando hacia el ingreso: muro derecho, bancas laterales y columnata derecha.",
+      "assets": {
+        "reference_render": "renders/I17.jpg",
+        "transparent_edge_overlay": "overlays/I17_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I17_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 16.8,
+        "y": 35.0,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 14.8,
+        "y": 10.0,
+        "z": 2.6
+      },
+      "distance_to_target_m": 25.1,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 184.57,
+        "pitch": 2.17,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 22.0,
+        "hfov_deg": 78.58,
+        "vfov_deg": 63.07,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_der_media",
+          "u": 0.5798,
+          "v": 0.4274,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 12.22
+        },
+        {
+          "id": "col_der_del",
+          "u": 0.5227,
+          "v": 0.4733,
+          "world_m": [
+            14.24,
+            13.24,
+            3.2
+          ],
+          "distance_m": 21.94
+        },
+        {
+          "id": "col_izq_del",
+          "u": 0.7715,
+          "v": 0.4751,
+          "world_m": [
+            4.95,
+            13.24,
+            3.2
+          ],
+          "distance_m": 22.68
+        },
+        {
+          "id": "coro_baranda",
+          "u": 0.6125,
+          "v": 0.4282,
+          "world_m": [
+            9.6,
+            8.2,
+            5.1
+          ],
+          "distance_m": 27.4
+        },
+        {
+          "id": "puerta_der_int",
+          "u": 0.4522,
+          "v": 0.5261,
+          "world_m": [
+            16.74,
+            0.4,
+            1.85
+          ],
+          "distance_m": 34.48
+        }
+      ]
+    },
+    {
+      "id": "I18",
+      "blender_camera_name": "Cam_Foto_I18",
+      "zone": "interior",
+      "group": "interior_naves_capilla_coro",
+      "priority": "alta",
+      "title": "Capilla Lateral Este (Área de Bóvedas) — Desde el Crucero",
+      "instructions_es": "Desde el crucero mirando recto hacia la derecha (Este): arco de ingreso a la capilla lateral, bóvedas y ábside.",
+      "assets": {
+        "reference_render": "renders/I18.jpg",
+        "transparent_edge_overlay": "overlays/I18_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I18_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 12.5,
+        "y": 40.3,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 26.5,
+        "y": 40.3,
+        "z": 2.8
+      },
+      "distance_to_target_m": 14.05,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 90.0,
+        "pitch": 4.7,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "abside_capilla",
+          "u": 0.501,
+          "v": 0.5745,
+          "world_m": [
+            27.8,
+            40.27,
+            1.2
+          ],
+          "distance_m": 15.21
+        }
+      ]
+    },
+    {
+      "id": "I19",
+      "blender_camera_name": "Cam_Foto_I19",
+      "zone": "interior",
+      "group": "interior_naves_capilla_coro",
+      "priority": "alta",
+      "title": "Capilla Lateral Este — Ábside Interior y Altar Secundario",
+      "instructions_es": "Dentro de la capilla lateral mirando al ábside semicircular, su altar/imagen secundaria, revestimientos y luminarias.",
+      "assets": {
+        "reference_render": "renders/I19.jpg",
+        "transparent_edge_overlay": "overlays/I19_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I19_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 20.8,
+        "y": 40.3,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 28.5,
+        "y": 40.3,
+        "z": 2.6
+      },
+      "distance_to_target_m": 7.76,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 90.0,
+        "pitch": 7.03,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "abside_capilla",
+          "u": 0.5022,
+          "v": 0.6261,
+          "world_m": [
+            27.8,
+            40.27,
+            1.2
+          ],
+          "distance_m": 6.89
+        }
+      ]
+    },
+    {
+      "id": "I20",
+      "blender_camera_name": "Cam_Foto_I20",
+      "zone": "interior",
+      "group": "interior_naves_capilla_coro",
+      "priority": "alta",
+      "title": "Detalle Bancas de Madera, Reclinatorios y Patrón de Piso",
+      "instructions_es": "Inclinando la cámara hacia abajo sobre las bancas y el pasillo: madera, tallado lateral, reclinatorios y baldosas reales.",
+      "assets": {
+        "reference_render": "renders/I20.jpg",
+        "transparent_edge_overlay": "overlays/I20_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I20_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 18.5,
+        "z": 1.65
+      },
+      "target_local_m": {
+        "x": 7.2,
+        "y": 22.2,
+        "z": 0.35
+      },
+      "distance_to_target_m": 4.6,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 327.03,
+        "pitch": -16.42,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 28.0,
+        "hfov_deg": 65.47,
+        "vfov_deg": 51.48,
+        "phone_zoom_label": "1x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 1.5,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": [
+        {
+          "id": "col_izq_crucero",
+          "u": 0.7909,
+          "v": 0.0978,
+          "world_m": [
+            4.95,
+            37.6,
+            3.2
+          ],
+          "distance_m": 17.36
+        }
+      ]
+    },
+    {
+      "id": "I21",
+      "blender_camera_name": "Cam_Foto_I21",
+      "zone": "interior",
+      "group": "interior_naves_capilla_coro",
+      "priority": "alta",
+      "title": "Panorámica Elevada desde el Coro (N=+6.42 m) hacia la Nave",
+      "instructions_es": "Subiendo al coro (N=+6.42 m) centrado en la baranda mirando al altar: proporciones generales, claristorio y bancas.",
+      "assets": {
+        "reference_render": "renders/I21.jpg",
+        "transparent_edge_overlay": "overlays/I21_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I21_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 6.2,
+        "z": 6.2
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 44.0,
+        "z": 4.0
+      },
+      "distance_to_target_m": 37.86,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 0.0,
+        "pitch": -3.33,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 74
+      },
+      "landmarks_2d": [
+        {
+          "id": "coro_baranda",
+          "u": 0.4988,
+          "v": 0.8177,
+          "world_m": [
+            9.6,
+            8.2,
+            5.1
+          ],
+          "distance_m": 2.06
+        },
+        {
+          "id": "col_izq_del",
+          "u": 0.1772,
+          "v": 0.7394,
+          "world_m": [
+            4.95,
+            13.24,
+            3.2
+          ],
+          "distance_m": 7.2
+        },
+        {
+          "id": "col_der_del",
+          "u": 0.8221,
+          "v": 0.7394,
+          "world_m": [
+            14.24,
+            13.24,
+            3.2
+          ],
+          "distance_m": 7.2
+        },
+        {
+          "id": "col_izq_media",
+          "u": 0.3628,
+          "v": 0.5794,
+          "world_m": [
+            4.95,
+            23.0,
+            3.2
+          ],
+          "distance_m": 16.95
+        },
+        {
+          "id": "col_der_media",
+          "u": 0.6369,
+          "v": 0.5794,
+          "world_m": [
+            14.24,
+            23.0,
+            3.2
+          ],
+          "distance_m": 16.95
+        }
+      ]
+    },
+    {
+      "id": "I22",
+      "blender_camera_name": "Cam_Foto_I22",
+      "zone": "interior",
+      "group": "interior_naves_capilla_coro",
+      "priority": "alta",
+      "title": "Interior del Coro — Vitral Triangular de Cerca y Techo Frontal",
+      "instructions_es": "Parado en el coro mirando atrás/arriba (Sur): vitral triangular iluminado de cerca, órgano/mobiliario del coro y techo frontal.",
+      "assets": {
+        "reference_render": "renders/I22.jpg",
+        "transparent_edge_overlay": "overlays/I22_overlay.png",
+        "alignment_edge_mask_240x180": "overlays/I22_edgemask_240x180.png"
+      },
+      "position_local_m": {
+        "x": 9.6,
+        "y": 7.6,
+        "z": 6.2
+      },
+      "target_local_m": {
+        "x": 9.6,
+        "y": 0.2,
+        "z": 9.6
+      },
+      "distance_to_target_m": 8.14,
+      "orientation_local_deg": {
+        "yaw_from_church_north": 180.0,
+        "pitch": 24.68,
+        "roll": 0.0
+      },
+      "optics": {
+        "focal_length_35mm_eq": 18.0,
+        "hfov_deg": 90.0,
+        "vfov_deg": 73.74,
+        "phone_zoom_label": "0.5x",
+        "aspect_ratio": "4:3"
+      },
+      "guidance": {
+        "use_gps": false,
+        "gps_acceptance_radius_m": 2.0,
+        "min_alignment_score_pct": 72
+      },
+      "landmarks_2d": [
+        {
+          "id": "vitral_int",
+          "u": 0.5006,
+          "v": 0.4449,
+          "world_m": [
+            9.59,
+            0.68,
+            10.1
+          ],
+          "distance_m": 7.92
+        }
+      ]
+    }
+  ]
+}

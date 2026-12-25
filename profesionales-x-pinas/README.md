@@ -21,3 +21,10 @@ Parámetros por URL: `?clave=` (subida automática), `?drive=` (carpeta de Drive
 **Instalar en Hostinger**: sube el contenido de `captura-3d/` a la carpeta del subdominio, cambia `$CLAVE` en `subir.php` y comparte `https://subdominio/?clave=TU_CLAVE`. Las fotos quedan en `capturas/<fecha>/`.
 
 Próximo paso (en la PC): quitar autos y personas con máscaras automáticas, reconstruir con COLMAP o Meshroom usando las posiciones planificadas e importar a Blender.
+
+## Dos proyectos
+
+Al tocar **Empezar** se elige:
+
+- **Regeneración urbana**: plan por estaciones de la calle Sucre (lo de arriba).
+- **Iglesia**: 60 tomas guiadas del paquete de Blender en `captura-3d/iglesia/` (`iglesia.js`). Calibración en la puerta principal, imagen de Blender encima de la cámara con % de encaje y auto-captura, fotos extra de detalle y exportación `capturas_iglesia_retorno.zip` según `iglesia/CONTRATO_RETORNO_BLENDER.md`. Las fotos se suben a `capturas/iglesia/`.
