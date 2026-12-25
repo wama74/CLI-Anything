@@ -169,17 +169,37 @@ function marcarPunto(cual, boton){
 // ---------- Base de datos local ----------
 let db;
 const req = r => new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
-function openDB(){
+// Abre la base de fotos. En iPhone a veces falla la mejora de versión (otra pestaña abierta o base dañada tras un cierre):
+// se reintenta sin versión, luego subiendo versión y, como último recurso, con una base nueva. Nunca se borran fotos.
+function abrirBase(nombre, version){
   return new Promise((res,rej)=>{
-    const r = indexedDB.open('pxp-captura',2);
+    let r; try{ r = version ? indexedDB.open(nombre, version) : indexedDB.open(nombre); }catch(e){ rej(e); return; }
     r.onupgradeneeded = () => {
       const d=r.result;
       if(!d.objectStoreNames.contains('fotos')){ const s=d.createObjectStore('fotos',{keyPath:'id',autoIncrement:true}); s.createIndex('pasada','pasada'); }
       if(!d.objectStoreNames.contains('iglesia')){ const s=d.createObjectStore('iglesia',{keyPath:'id',autoIncrement:true}); s.createIndex('shot','shot_id'); }
     };
-    r.onsuccess = () => res(db=r.result);
+    r.onblocked = () => toast('Cierra las otras pestañas de esta app y recarga.');
+    r.onsuccess = () => { const d=r.result; d.onversionchange = () => d.close(); res(d); };
     r.onerror = () => rej(r.error);
   });
+}
+const completa = d => d.objectStoreNames.contains('fotos') && d.objectStoreNames.contains('iglesia');
+async function openDB(){
+  const nombre = localStorage.getItem('pxp-db') || 'pxp-captura';
+  let ultimo;
+  try{ const d = await abrirBase(nombre, 2); if(completa(d)) return db=d; d.close(); }catch(e){ ultimo=e; }
+  try{
+    const d = await abrirBase(nombre);
+    if(completa(d)) return db=d;
+    const v = d.version + 1; d.close();
+    const d2 = await abrirBase(nombre, v); if(completa(d2)) return db=d2;
+  }catch(e){ ultimo=e; }
+  try{
+    const nuevo = 'pxp-captura-b'; const d = await abrirBase(nuevo, 1);
+    if(completa(d)){ localStorage.setItem('pxp-db', nuevo); return db=d; }
+  }catch(e){ ultimo=e; }
+  const err = new Error(ultimo?.name || 'IndexedDB'); err.detalle = ultimo; throw err;
 }
 const store = mode => db.transaction('fotos',mode).objectStore('fotos');
 const contar = id => req(store('readonly').index('pasada').count(id));
@@ -903,5 +923,8 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch
 window.PXP = {go, alIr, toast, decir, pantallaEncendida, req, zip, esc, pad, norm180, msgCaptura:msg, IOS, CFG,
   db:()=>db, listo:null, hayRedParaSubir, etapa};
 window.PXP.listo = Promise.all([openDB(), cargarPlan()]);
-window.PXP.listo.then(()=>{ pintarRed(); subir(); }).catch(()=>toast('Este navegador no permite guardar fotos. Usa Chrome o Safari actualizados.'));
+window.PXP.listo.then(()=>{ pintarRed(); subir(); }).catch(e=>{
+  const ios = IOS ? ' En iPhone: Ajustes › Safari › desactiva "Bloquear todas las cookies" y no uses navegación privada.' : '';
+  const el=$('#toast'); el.textContent=`No se pudo abrir el almacenamiento de fotos (${e.message}).${ios} Luego recarga la página.`; el.hidden=false;
+});
 }
