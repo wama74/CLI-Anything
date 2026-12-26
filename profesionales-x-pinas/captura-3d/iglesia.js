@@ -208,7 +208,7 @@ async function abrirCamara(i, extra=false){
   const opa = Number(localStorage.getItem('pxp-ig-opa') || Math.round((M.global_capture_rules.default_overlay_opacity||0.45)*100));
   $('#igOpa').value = opa; ponerModo(localStorage.getItem('pxp-ig-modo') || 'bordes');
   if(!extra) await cargarMascara(s);
-  girarHorizontal();
+  C.rot = 0; ponerGiro(0);
   await encenderCamara(extra ? '1' : (s.optics.phone_zoom_label==='0.5x' ? '0.5' : '1'));
   P.pantallaEncendida(true);
   if(!extra) P.decir(`${s.id}. ${s.instructions_es}`, true);
@@ -249,7 +249,7 @@ async function encenderCamara(lente){
 function apagarCamara(soltar=true){
   cancelAnimationFrame(C.raf);
   if(C.stream){ C.stream.getTracks().forEach(t=>t.stop()); C.stream = null; C.track = null; }
-  if(soltar){ $('#igVid').srcObject = null; P.pantallaEncendida(false); soltarHorizontal(); }
+  if(soltar){ $('#igVid').srcObject = null; P.pantallaEncendida(false); ponerGiro(0); }
 }
 function ponerModo(m){
   C.modo = m; localStorage.setItem('pxp-ig-modo', m);
@@ -263,34 +263,56 @@ function aplicarOpacidad(){
   $('#igRender').style.opacity = C.modo==='bordes' ? 0 : (C.modo==='fantasma' ? o : o*0.6);
 }
 
-// Android: pantalla completa + horizontal aunque la rotación automática esté apagada. iPhone no lo permite.
-async function girarHorizontal(){
-  if(P.IOS) return;
-  try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:'hide'}); await screen.orientation.lock('landscape'); }catch(_){}
+// Rotación bloqueada (muy común en Android y iPhone): la pantalla queda vertical aunque el celular esté de lado.
+// En ese caso la app gira sola su propia pantalla y la imagen de la cámara, así funciona igual sin tocar ajustes.
+function ladoDelCelular(){
+  if(ori.b==null || ori.g==null) return 0;
+  const r=Math.PI/180, cb=Math.cos(ori.b*r), sb=Math.sin(ori.b*r), sg=Math.sin(ori.g*r);
+  const up = Math.atan2(-cb*sg, sb)/r;                 // 0 = vertical normal, ±90 = de lado
+  if(Math.abs(up) > 50 && Math.abs(up) < 130) return up > 0 ? 90 : -90;
+  if(Math.abs(up) < 30) return 0;
+  return null;                                         // zona intermedia: se queda como está
 }
-function soltarHorizontal(){
-  try{ screen.orientation?.unlock?.(); }catch(_){}
-  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+function ponerGiro(rot){
+  const cam = $('#igcam');
+  C.rot = rot;
+  cam.classList.toggle('rot', !!rot);
+  cam.style.setProperty('--rot', rot+'deg');
+  if(rot){ cam.style.setProperty('--W', innerHeight+'px'); cam.style.setProperty('--H', innerWidth+'px'); }
+  else { cam.style.removeProperty('--W'); cam.style.removeProperty('--H'); }
+  requestAnimationFrame(medirEscenario);
 }
-// Si la pantalla sigue vertical pero el celular está de lado, la rotación está bloqueada
+function medirEscenario(){
+  const st = $('#igStage'); if(!st) return;
+  st.style.setProperty('--sw', st.offsetWidth+'px'); st.style.setProperty('--sh', st.offsetHeight+'px');
+}
+addEventListener('resize', () => { if(!$('#igcam').hidden) ponerGiro(innerHeight > innerWidth ? C.rot : 0); });
 function revisarGiro(){
-  const vertical = innerHeight > innerWidth, lock = $('#igGiraLock');
-  if(!vertical){ lock.hidden = true; return; }
-  const deLado = ori.g!=null && Math.abs(ori.g) > 55 && Math.abs(ori.b) < 40;
-  if(deLado){
-    lock.hidden = false;
-    lock.textContent = P.IOS
-      ? 'Tu iPhone tiene bloqueada la rotación. Desliza desde la esquina de arriba a la derecha y toca el candado para quitarlo.'
-      : 'La rotación automática está apagada. Baja la barra de arriba y toca "Girar automáticamente".';
-  } else lock.hidden = true;
+  const vertical = innerHeight > innerWidth;
+  if(!vertical){ if(C.rot) ponerGiro(0); return; }
+  const lado = ladoDelCelular();
+  if(lado != null && lado !== C.rot) ponerGiro(lado);
+}
+// Cuadro de la cámara con la iglesia derecha (si la app está girada, se gira también la imagen)
+function fuente(maxLado){
+  const v = $('#igVid'), vw = v.videoWidth, vh = v.videoHeight;
+  if(!C.rot) return {img:v, w:vw, h:vh};
+  const k = Math.min(1, maxLado/Math.max(vw,vh)), W = Math.round(vh*k), H = Math.round(vw*k);
+  const c = maxLado > 1000 ? document.createElement('canvas') : (C.rc ||= document.createElement('canvas'));
+  if(c.width!==W || c.height!==H){ c.width=W; c.height=H; }
+  const x = c.getContext('2d');
+  // rot 90: la parte de arriba de la escena está a la derecha del cuadro → girar a la izquierda; rot -90 al revés
+  if(C.rot === 90) x.setTransform(0, -k, k, 0, 0, H); else x.setTransform(0, k, -k, 0, W, 0);
+  x.drawImage(v, 0, 0); x.setTransform(1,0,0,1,0,0);
+  return {img:c, w:W, h:H};
 }
 
 // Encaje: bordes de la cámara (Sobel, 240×180) contra la máscara de Blender, descontando el azar
 function encaje(){
   const v = $('#igVid'); if(!C.mask || !v.videoWidth) return null;
   if(!C.cv){ C.cv = document.createElement('canvas'); C.cv.width=MW; C.cv.height=MH; C.cx = C.cv.getContext('2d',{willReadFrequently:true}); C.buf = new Float32Array(MW*MH); C.mag = new Float32Array(MW*MH); C.dil = new Uint8Array(MW*MH); }
-  const vw=v.videoWidth, vh=v.videoHeight, k=Math.max(MW/vw, MH/vh), sw=MW/k, sh=MH/k;   // mismo recorte que object-fit: cover
-  C.cx.drawImage(v, (vw-sw)/2, (vh-sh)/2, sw, sh, 0, 0, MW, MH);
+  const F = fuente(360), vw=F.w, vh=F.h, k=Math.max(MW/vw, MH/vh), sw=MW/k, sh=MH/k;   // mismo recorte que object-fit: cover
+  C.cx.drawImage(F.img, (vw-sw)/2, (vh-sh)/2, sw, sh, 0, 0, MW, MH);
   const d = C.cx.getImageData(0,0,MW,MH).data, g = C.buf, m = C.mag;
   for(let i=0,j=0;i<MW*MH;i++,j+=4) g[i] = d[j]*0.299 + d[j+1]*0.587 + d[j+2]*0.114;
   const hist = new Uint32Array(256); let n=0;
@@ -380,10 +402,11 @@ let pendiente = null;
 async function disparar(modo){
   if(C.tomando) return; C.tomando = true;
   const v = $('#igVid'); if(!v.videoWidth){ C.tomando=false; return; }
-  const vw=v.videoWidth, vh=v.videoHeight;
+  const F = fuente(4096), vw=F.w, vh=F.h;
   let w=vw, h=Math.round(vw*3/4); if(h>vh){ h=vh; w=Math.round(vh*4/3); }                    // 4:3 sin deformar
   const c = document.createElement('canvas'); c.width=w; c.height=h;
-  c.getContext('2d').drawImage(v, (vw-w)/2, (vh-h)/2, w, h, 0, 0, w, h);
+  c.getContext('2d').drawImage(F.img, (vw-w)/2, (vh-h)/2, w, h, 0, 0, w, h);
+  if(F.img !== v){ F.img.width = F.img.height = 0; }
   const f = $('#igFlash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
   navigator.vibrate?.(60);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', P.IOS ? 0.9 : 0.94));

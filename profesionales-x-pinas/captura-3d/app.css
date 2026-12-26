@@ -243,7 +243,7 @@ input,textarea{display:block;width:100%;font-family:inherit;font-size:16px;line-
 .igmodos button:disabled{opacity:.35}
 .iglente{color:#ffd23f}
 .igcam input[type=range]{width:100%;accent-color:#38bdf8}
-.igstage{position:relative;align-self:center;height:min(calc(100dvh - 16px),calc((100vw - 280px)*.75));aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden;outline:2px solid #f59e0b55}
+.igstage{position:relative;align-self:center;height:min(calc(var(--H,100dvh) - 16px),calc((var(--W,100vw) - 280px)*.75));aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden;outline:2px solid #f59e0b55}
 .igstage.ok{outline:3px solid #2ecc71}
 .igstage video,.igstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .igstage #igRender{opacity:0}
@@ -300,3 +300,8 @@ input,textarea{display:block;width:100%;font-family:inherit;font-size:16px;line-
 .igshutter{width:62px;height:62px}
 @media (max-height:430px){.igtit{font-size:12px}.igmodos button{min-height:32px}.igprog{display:none}}
 @media (max-height:380px){.igring{width:64px}.igring b{font-size:16px;margin-top:10px}.igring span{font-size:9px;margin-top:-10px}.igauto{min-height:34px;padding:3px 8px}.igshutter{width:54px;height:54px}.igpanel{gap:4px}}
+
+/* Rotación bloqueada: la app gira su propia pantalla de cámara */
+.igcam.rot{inset:auto;left:50%;top:50%;width:var(--W);height:var(--H);transform:translate(-50%,-50%) rotate(var(--rot))}
+.igcam.rot .igstage video{inset:auto;left:50%;top:50%;width:var(--sh);height:var(--sw);transform:translate(-50%,-50%) rotate(calc(-1 * var(--rot)))}
+.igcam.rot .iggira{display:none!important}
