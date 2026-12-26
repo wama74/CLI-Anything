@@ -1,0 +1,15 @@
+# Captura 3D: que el CDN y el celular siempre pidan la versión nueva de la app
+<IfModule mod_headers.c>
+  <FilesMatch "(\.html|\.js|\.css|\.json|\.md|\.webmanifest)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "^sw\.js$">
+    Header set Cache-Control "no-store, max-age=0"
+  </FilesMatch>
+  <FilesMatch "\.apk$">
+    Header set Content-Type "application/vnd.android.package-archive"
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+AddType application/vnd.android.package-archive .apk
+AddType application/json .json
