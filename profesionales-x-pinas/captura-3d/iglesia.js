@@ -208,7 +208,7 @@ async function abrirCamara(i, extra=false){
   const opa = Number(localStorage.getItem('pxp-ig-opa') || Math.round((M.global_capture_rules.default_overlay_opacity||0.45)*100));
   $('#igOpa').value = opa; ponerModo(localStorage.getItem('pxp-ig-modo') || 'bordes');
   if(!extra) await cargarMascara(s);
-  C.rot = 0; ponerGiro(0);
+  C.rot = 0; C.giroManual = false; ponerGiro(0);
   await encenderCamara(extra ? '1' : (s.optics.phone_zoom_label==='0.5x' ? '0.5' : '1'));
   P.pantallaEncendida(true);
   if(!extra) P.decir(`${s.id}. ${s.instructions_es}`, true);
@@ -291,7 +291,8 @@ function revisarGiro(){
   const vertical = innerHeight > innerWidth;
   if(!vertical){ if(C.rot) ponerGiro(0); return; }
   const lado = ladoDelCelular();
-  if(lado != null && lado !== C.rot) ponerGiro(lado);
+  if(C.giroManual && ori.b==null) return;               // sin sensores: se respeta el giro manual
+  if(lado != null && lado !== C.rot){ C.giroManual = false; ponerGiro(lado); }
 }
 // Cuadro de la cámara con la iglesia derecha (si la app está girada, se gira también la imagen)
 function fuente(maxLado){
@@ -567,6 +568,7 @@ $('#igExtra').addEventListener('click', () => abrirCamara(actual, true));
 $('#igGrid').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if(!b) return; actual = Number(b.dataset.i); pintar(); window.scrollTo({top:0, behavior:'smooth'}); });
 $('#igExport').addEventListener('click', exportar);
 $('#igCerrar').addEventListener('click', () => { apagarCamara(true); P.go('iglesia'); });
+$('#igGiraForzar').addEventListener('click', () => { C.giroManual = true; ponerGiro(90); });
 $('#igGiraSalir').addEventListener('click', () => { apagarCamara(true); P.go('iglesia'); });
 $('#igShutter').addEventListener('click', () => disparar('manual'));
 $('#igOpa').addEventListener('input', aplicarOpacidad);
