@@ -918,6 +918,19 @@ if(!window.isSecureContext || !navigator.mediaDevices) toast('Abre esta página 
   etapa('inicio');
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Instalar como app: Android (Chrome) muestra su ventana de instalación con un toque; en iPhone se explica cómo.
+{
+  const caja=$('#instalar'), btn=$('#instBtn'), txt=$('#instTxt');
+  const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let aviso=null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso=e; if(!instalada) caja.hidden=false; });
+  addEventListener('appinstalled', () => { caja.hidden=true; toast('Listo: Captura 3D quedó instalada con su ícono.'); });
+  if(!instalada && IOS){ caja.hidden=false; btn.textContent='Cómo'; txt.textContent='En Safari toca Compartir ⬆️ y luego "Agregar a pantalla de inicio".'; }
+  btn?.addEventListener('click', async () => {
+    if(aviso){ aviso.prompt(); const r = await aviso.userChoice; aviso=null; if(r.outcome==='accepted') caja.hidden=true; return; }
+    toast(IOS ? 'Toca Compartir ⬆️ abajo y elige "Agregar a pantalla de inicio".' : 'En Chrome: menú ⋮ arriba a la derecha › "Instalar app" o "Agregar a pantalla principal".');
+  });
+}
 { const w=$('#soloWifi'); if(w){ w.checked=soloWifi(); w.addEventListener('change',()=>{ localStorage.setItem('pxp-solowifi', w.checked?'1':'0'); subir(); }); } }
 // Lo que comparten los dos proyectos (lo usa iglesia.js)
 window.PXP = {go, alIr, toast, decir, pantallaEncendida, req, zip, esc, pad, norm180, msgCaptura:msg, IOS, CFG,
