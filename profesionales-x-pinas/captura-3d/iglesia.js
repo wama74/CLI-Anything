@@ -70,7 +70,9 @@ function siguientePendiente(desde=0){
 // ---------- Pantalla principal de la iglesia ----------
 async function abrir(){
   localStorage.setItem('pxp-proyecto','iglesia');
-  await P.listo; await cargar(); await leerTomas();
+  try{ await P.listo; }catch(_){ $('#igSigTit').textContent = 'El celular no deja guardar fotos'; $('#igSigTxt').textContent = 'Toca "Revisar el celular" para ver cómo arreglarlo.'; return; }
+  try{ await cargar(); }catch(_){ $('#igSigTit').textContent = 'Faltan las imágenes de Blender'; $('#igSigTxt').textContent = 'Conéctate a internet una vez y vuelve a abrir el proyecto Iglesia.'; return; }
+  await leerTomas();
   const i = siguientePendiente(actual); if(i>=0) actual = i;
   pintar();
   guardarPaqueteOffline();
@@ -194,6 +196,7 @@ function gpsALocal(lat, lng){
 // ---------- Cámara ----------
 const C = {stream:null, track:null, raf:0, s:null, okDesde:0, ultimo:0, metr:null, lente:'1', modo:'bordes', mask:null, maskN:0, cv:null, cx:null, buf:null, mag:null, dil:null, tomando:false, extra:false};
 async function abrirCamara(i, extra=false){
+  if(window.PXP.diag?.pendiente() && !C.diagHecho){ C.diagHecho = true; actual = i; P.toast('Primero revisamos el celular.'); window.PXP.diag.abrir('iglesia'); return; }
   const s = SH[i]; actual = i; C.s = s; C.extra = extra; C.okDesde = 0; C.tomando = false; C.metr = null;
   await sensores();
   P.go('igcam'); P.etapa('iglesia-camara');
@@ -209,7 +212,8 @@ async function abrirCamara(i, extra=false){
   $('#igOpa').value = opa; ponerModo(localStorage.getItem('pxp-ig-modo') || 'bordes');
   if(!extra) await cargarMascara(s);
   C.rot = 0; C.giroManual = false; ponerGiro(0);
-  await encenderCamara(extra ? '1' : (s.optics.phone_zoom_label==='0.5x' ? '0.5' : '1'));
+  const okCam = await encenderCamara(extra ? '1' : (s.optics.phone_zoom_label==='0.5x' ? '0.5' : '1'));
+  C.ritmo = 0; C.durMedia = 0;
   P.pantallaEncendida(true);
   if(!extra) P.decir(`${s.id}. ${s.instructions_es}`, true);
   cancelAnimationFrame(C.raf); C.raf = requestAnimationFrame(bucle);
@@ -222,20 +226,44 @@ async function cargarMascara(s){
   const d = x.getImageData(0,0,MW,MH).data; C.mask = new Uint8Array(MW*MH); C.maskN = 0;
   for(let i=0;i<MW*MH;i++){ if(d[i*4] > 64){ C.mask[i]=1; C.maskN++; } }
 }
+// Perfil de cada celular: resolución según memoria y velocidad (se ajusta solo)
+function perfil(){
+  const mem = navigator.deviceMemory || 4, lento = Number(localStorage.getItem('pxp-ig-lento')||0);
+  if(P.IOS) return {w:1440, h:1080};
+  if(lento >= 2 || mem < 3) return {w:1280, h:960};
+  if(mem >= 6 && !lento) return {w:2560, h:1920};
+  return {w:1920, h:1440};
+}
+const esperar = (pr, ms) => Promise.race([pr, new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('La cámara no respondió'),{name:'Timeout'})), ms))]);
 async function encenderCamara(lente){
   apagarCamara(false);
-  C.lente = lente;
-  const ideal = P.IOS ? {w:1440,h:1080} : {w:1920,h:1440};
+  C.lente = lente; C.errCam = null; ocultarFalla();
+  $('#igPill').textContent = 'Abriendo cámara…';
+  const ideal = perfil();
   let devId = null;
   if(lente==='0.5'){
-    try{ const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'); const u = ds.find(d=>/ultra|0[.,]5/i.test(d.label)); if(u) devId = u.deviceId; }catch(_){}
+    try{ const ds = (await esperar(navigator.mediaDevices.enumerateDevices(), 3000)).filter(d=>d.kind==='videoinput'); const u = ds.find(d=>/ultra|0[.,]5/i.test(d.label)); if(u) devId = u.deviceId; }catch(_){}
   }
-  const vid = devId ? {deviceId:{exact:devId}} : {facingMode:{ideal:'environment'}};
-  try{
-    C.stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{...vid, width:{ideal:ideal.w}, height:{ideal:ideal.h}, aspectRatio:{ideal:4/3}}});
-  }catch(e){ $('#igPill').textContent = 'No se pudo abrir la cámara. Revisa el permiso.'; return; }
+  const base = devId ? {deviceId:{exact:devId}} : {facingMode:{ideal:'environment'}};
+  // De la más exigente a la más simple: si una falla o se cuelga, se prueba la siguiente
+  const intentos = [
+    {audio:false, video:{...base, width:{ideal:ideal.w}, height:{ideal:ideal.h}, aspectRatio:{ideal:4/3}}},
+    {audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:960}}},
+    {audio:false, video:{facingMode:'environment'}},
+    {audio:false, video:true},
+  ];
+  let ultimo = null;
+  for(const c of intentos){
+    try{ C.stream = await esperar(navigator.mediaDevices.getUserMedia(c), 10000); break; }
+    catch(e){ ultimo = e; if(e.name==='NotAllowedError' || e.name==='SecurityError') break; }
+  }
+  if(!C.stream){ mostrarFalla(ultimo); return false; }
   C.track = C.stream.getVideoTracks()[0];
-  const v = $('#igVid'); v.srcObject = C.stream; try{ await v.play(); }catch(_){}
+  const v = $('#igVid'); v.srcObject = C.stream;
+  try{ await esperar(v.play(), 6000); }catch(_){}
+  await new Promise(r => setTimeout(r, 400));
+  if(!v.videoWidth){ mostrarFalla({name:'SinImagen'}); return false; }
+  await ajustarImagen();
   let aviso = '';
   if(lente==='0.5' && !devId){
     const cap = C.track.getCapabilities?.() || {};
@@ -245,7 +273,59 @@ async function encenderCamara(lente){
   }
   $('#igLenteAviso').textContent = aviso;
   document.querySelectorAll('#igLentes button').forEach(b => b.classList.toggle('on', b.dataset.lente===lente));
+  return true;
 }
+// Enfoque, exposición y balance de blancos automáticos y continuos (donde el celular lo permite: casi todos los Android con Chrome)
+async function ajustarImagen(){
+  const cap = C.track?.getCapabilities?.() || {}, adv = {};
+  if(cap.focusMode?.includes('continuous')) adv.focusMode = 'continuous';
+  if(cap.exposureMode?.includes('continuous')) adv.exposureMode = 'continuous';
+  if(cap.whiteBalanceMode?.includes('continuous')) adv.whiteBalanceMode = 'continuous';
+  if(cap.torch) adv.torch = false;
+  C.expo = cap.exposureCompensation || null; C.expoVal = 0;
+  if(Object.keys(adv).length){ try{ await esperar(C.track.applyConstraints({advanced:[adv]}), 3000); }catch(_){} }
+  const st = C.track.getSettings?.() || {};
+  C.ajustes = {w:st.width, h:st.height, enfoque:adv.focusMode||'—', exposicion:adv.exposureMode||'—', balance:adv.whiteBalanceMode||'—'};
+}
+// Medidor de luz con la imagen de la cámara: corrige la exposición si el celular lo permite y avisa al operador
+let ultimoAjusteLuz = 0;
+function medirLuz(g){
+  let suma=0, quemado=0, oscuro=0; const n=g.length;
+  for(let i=0;i<n;i+=4){ const x=g[i]; suma+=x; if(x>245) quemado++; else if(x<12) oscuro++; }
+  const k=n/4, media=suma/k, pq=quemado/k, po=oscuro/k;
+  let estado = 'buena', txt = 'Luz: buena';
+  if(media < 55 || po > 0.35){ estado='poca'; txt='Luz: poca'; }
+  else if(pq > 0.22 || media > 205){ estado='mucha'; txt='Luz: contraluz'; }
+  $('#igLuz').textContent = txt; $('#igLuz').className = 'luz-'+estado;
+  const ahora = performance.now();
+  if(C.expo && estado!=='buena' && ahora-ultimoAjusteLuz > 900){
+    ultimoAjusteLuz = ahora;
+    const paso = C.expo.step || 0.33, nuevo = clamp(C.expoVal + (estado==='poca' ? paso*2 : -paso*2), Math.max(C.expo.min,-2), Math.min(C.expo.max,2));
+    if(nuevo !== C.expoVal){ C.expoVal = nuevo; C.track?.applyConstraints({advanced:[{exposureCompensation:nuevo}]}).catch(()=>{}); }
+  }
+  return estado;
+}
+const FALLAS = {
+  NotAllowedError: ['No hay permiso para la cámara', 'camaraNegada'],
+  SecurityError: ['No hay permiso para la cámara', 'camaraNegada'],
+  NotReadableError: ['La cámara está ocupada por otra app', 'camaraOcupada'],
+  AbortError: ['La cámara está ocupada por otra app', 'camaraOcupada'],
+  NotFoundError: ['No se encontró la cámara trasera', 'camaraNo'],
+  OverconstrainedError: ['La cámara no acepta la configuración', 'camaraNo'],
+  Timeout: ['La cámara no respondió', 'camaraLenta'],
+  SinImagen: ['La cámara abrió pero no da imagen', 'camaraLenta'],
+  NotSupportedError: ['El navegador no deja usar la cámara', 'camaraNegada'],
+};
+function mostrarFalla(e){
+  const [tit, k] = FALLAS[e?.name] || [`No se pudo abrir la cámara (${e?.name||'error'})`, 'camaraLenta'];
+  C.errCam = e?.name || 'error';
+  (window.__pxpErrores ||= []).push('cámara: '+(e?.name||'')+' '+(e?.message||''));
+  $('#igFallaTit').textContent = tit;
+  $('#igFallaTxt').textContent = window.PXP.diag?.AYUDA?.[k] || '';
+  $('#igFalla').hidden = false; $('#igcam').classList.add('falla');
+  $('#igPill').textContent = tit;
+}
+function ocultarFalla(){ const f=$('#igFalla'); if(f) f.hidden = true; $('#igcam').classList.remove('falla'); }
 function apagarCamara(soltar=true){
   cancelAnimationFrame(C.raf);
   if(C.stream){ C.stream.getTracks().forEach(t=>t.stop()); C.stream = null; C.track = null; }
@@ -316,6 +396,7 @@ function encaje(){
   C.cx.drawImage(F.img, (vw-sw)/2, (vh-sh)/2, sw, sh, 0, 0, MW, MH);
   const d = C.cx.getImageData(0,0,MW,MH).data, g = C.buf, m = C.mag;
   for(let i=0,j=0;i<MW*MH;i++,j+=4) g[i] = d[j]*0.299 + d[j+1]*0.587 + d[j+2]*0.114;
+  C.luz = medirLuz(g);
   const hist = new Uint32Array(256); let n=0;
   for(let y=1;y<MH-1;y++) for(let x=1;x<MW-1;x++){
     const i=y*MW+x;
@@ -324,6 +405,7 @@ function encaje(){
     const v2 = Math.min(255, Math.hypot(gx,gy)/4); m[i]=v2; hist[v2|0]++; n++;
   }
   let acc=0, th=255; for(; th>0; th--){ acc+=hist[th]; if(acc > n*0.12) break; }       // el 12 % de bordes más fuertes
+  C.nitidez = th;                                         // umbral del 12 % de bordes: bajo = foto movida o desenfocada
   th = Math.max(th, 12);
   const dil = C.dil; dil.fill(0);
   for(let y=2;y<MH-2;y++) for(let x=2;x<MW-2;x++){
@@ -339,7 +421,7 @@ function encaje(){
 function bucle(t){
   C.raf = requestAnimationFrame(bucle);
   revisarGiro();
-  if(C.tomando || !C.s) return;
+  if(C.tomando || !C.s || C.errCam || !C.stream) return;
   const s = C.s, R = M.global_capture_rules, p = pose();
   // Lecturas
   const objYaw = s.orientation_local_deg.yaw_from_church_north, objPitch = s.orientation_local_deg.pitch;
@@ -354,9 +436,13 @@ function bucle(t){
   pintarGps(s);
   if(C.extra){ $('#igPill').textContent = 'Foto de detalle: acércate y toca el botón'; return; }
   // Encaje cada ~200 ms (iPhone 280 ms)
-  if(t - C.ultimo < (P.IOS ? 280 : 200)) return;
+  if(t - C.ultimo < (C.ritmo || (P.IOS ? 280 : 200))) return;
   C.ultimo = t;
+  const t0 = performance.now();
   const edge = encaje();
+  const dur = performance.now() - t0;                     // celular lento: calcular menos seguido para no congelar la pantalla
+  C.durMedia = (C.durMedia || dur)*0.8 + dur*0.2;
+  if(C.durMedia > 70 && (C.ritmo||0) < 700){ C.ritmo = Math.min(700, Math.round(C.durMedia*5)); localStorage.setItem('pxp-ig-lento', String(Math.min(3, Number(localStorage.getItem('pxp-ig-lento')||0)+1))); }
   if(edge == null){ $('#igPill').textContent = 'Preparando cámara…'; return; }
   let orient;
   if(dYaw!=null && dPitch!=null) orient = 100*clamp(1-Math.abs(dYaw)/(R.heading_tolerance_deg*3),0,1)*0.6 + 100*clamp(1-Math.abs(dPitch)/(R.pitch_tolerance_deg*3),0,1)*0.4;
@@ -365,15 +451,20 @@ function bucle(t){
   const total = 0.65*edge + 0.35*orient;
   C.metr = {total_score_pct:r1(total), edge_match_pct:r1(edge), orientation_match_pct:r1(orient), delta_yaw_deg:dYaw!=null?r1(dYaw):null, delta_pitch_deg:dPitch!=null?r1(dPitch):null, roll_deg:roll!=null?r1(roll):null};
   const min = s.guidance.min_alignment_score_pct, nivel = roll!=null && Math.abs(roll) <= R.roll_tolerance_deg;
-  const ok = total >= min && nivel;
+  const nitida = (C.nitidez ?? 99) >= 16, luzOk = C.luz !== 'poca';
+  const ok = total >= min && nivel && nitida && luzOk;
   $('#igPct').textContent = Math.round(total)+'%';
   $('#igRingFg').style.strokeDashoffset = 264*(1-clamp(total/100,0,1));
   $('#igRing').classList.toggle('ok', total>=min); $('#igStage').classList.toggle('ok', ok);
   const est = $('#igEstado'); est.classList.toggle('ok', ok);
   let consejo;
   if(!nivel) consejo = 'Endereza el celular: la línea amarilla debe quedar recta';
+  else if(!nitida && total >= min) consejo = 'Quieto: la imagen está movida o desenfocada';
+  else if(!luzOk && total >= min) consejo = 'Poca luz: espera a que la cámara aclare o busca más luz';
   else if(dPitch!=null && Math.abs(dPitch) > R.pitch_tolerance_deg) consejo = dPitch < 0 ? 'Inclina el celular hacia arriba' : 'Inclina el celular hacia abajo';
   else if(dYaw!=null && Math.abs(dYaw) > R.heading_tolerance_deg) consejo = dYaw > 0 ? 'Gira un poco a la izquierda' : 'Gira un poco a la derecha';
+  else if(!ok && C.luz==='poca') consejo = 'Poca luz: busca más luz o espera a que la cámara se ajuste';
+  else if(!ok && C.luz==='mucha') consejo = 'Contraluz: evita el sol de frente';
   else if(!ok) consejo = 'Acércate o aléjate hasta que los bordes coincidan';
   else consejo = $('#igAuto').checked ? 'Quieto… tomando la foto' : 'Bien. Toca el botón para tomar la foto';
   est.textContent = ok ? `✓ ${consejo}` : consejo;
@@ -443,7 +534,7 @@ async function usar(){
   const loc = r.gps ? gpsALocal(r.gps.lat, r.gps.lng) : null;
   const rec = {
     tipo: r.extra ? 'extra' : 'toma', shot_id: r.extra ? null : r.s.id, nearest_shot_id: r.extra ? $('#igNear').value : null,
-    tag: r.tag || null, nota: r.extra ? $('#igNota').value.trim() : '', modo: r.modo, t: r.t, w: r.w, h: r.h, lente: r.lente === '0.5' ? '0.5x' : '1x',
+    tag: r.tag || null, nota: r.extra ? $('#igNota').value.trim() : '', modo: r.modo, t: r.t, w: r.w, h: r.h, lente: r.lente === '0.5' ? '0.5x' : '1x', camara: C.ajustes || null, luz: C.luz || null,
     metrics: r.metr || {total_score_pct:0}, pose: r.pose ? {rumbo:r1(r.pose.rumbo), pitch:r1(r.pose.pitch), roll:r1(r.pose.roll)} : null,
     gps: r.gps, local: loc ? {x:r1(loc.x), y:r1(loc.y)} : null, blob: r.blob,
   };
@@ -570,6 +661,9 @@ $('#igExport').addEventListener('click', exportar);
 $('#igCerrar').addEventListener('click', () => { apagarCamara(true); P.go('iglesia'); });
 $('#igGiraForzar').addEventListener('click', () => { C.giroManual = true; ponerGiro(90); });
 $('#igGiraSalir').addEventListener('click', () => { apagarCamara(true); P.go('iglesia'); });
+$('#igFallaDiag').addEventListener('click', () => { apagarCamara(true); window.PXP.diag.abrir('iglesia'); });
+$('#igFallaOtra').addEventListener('click', () => abrirCamara(actual, C.extra));
+$('#igDiagBtn').addEventListener('click', () => window.PXP.diag.abrir('iglesia'));
 $('#igShutter').addEventListener('click', () => disparar('manual'));
 $('#igOpa').addEventListener('input', aplicarOpacidad);
 document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => ponerModo(b.dataset.modo)));

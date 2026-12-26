@@ -254,7 +254,7 @@
 <!-- ============ IGLESIA ============ -->
 <main id="iglesia" class="screen" hidden>
   <section class="band">
-    <div class="ighead"><h1 class="h1s">Iglesia · 60 tomas</h1><button class="btn ghost" data-go="proyecto">← Proyectos</button></div>
+    <div class="ighead"><h1 class="h1s">Iglesia · 60 tomas</h1><span class="igheadbtns"><button class="btn ghost" id="igDiagBtn">Revisar el celular</button><button class="btn ghost" data-go="proyecto">← Proyectos</button></span></div>
     <p class="lead">Sigue la siguiente toma. Párate en el punto del plano, encaja la imagen de Blender con la iglesia real y la foto se toma sola.</p>
     <div class="total"><div class="bar"><i id="igBar"></i></div><span id="igTot">0 de 60</span></div>
     <p class="small" id="igPack" role="status" aria-live="polite"></p>
@@ -318,8 +318,12 @@
     <img id="igOverlay" alt="">
     <div class="ighoriz" id="igHoriz" aria-hidden="true"><i></i></div>
     <p class="igpill" id="igPill" role="status" aria-live="polite">Preparando cámara…</p>
-    <div class="igchips"><span id="igBrujula">Brújula: –</span><span id="igAngulo">Ángulo: –</span><span id="igHorizonte">Horizonte: –</span></div>
+    <div class="igchips"><span id="igLuz">Luz: –</span><span id="igBrujula">Brújula: –</span><span id="igAngulo">Ángulo: –</span><span id="igHorizonte">Horizonte: –</span></div>
     <div class="flash" id="igFlash"></div>
+    <div class="igfalla" id="igFalla" hidden role="alert">
+      <b id="igFallaTit"></b><p id="igFallaTxt"></p>
+      <div class="igacts"><button class="btn big" id="igFallaOtra">Probar otra vez</button><button class="btn ghost light" id="igFallaDiag">Revisar el celular</button></div>
+    </div>
   </div>
   <div class="igpanel der">
     <p class="iggps" id="igGps">Ubicación: –</p>
@@ -358,6 +362,21 @@
   </div>
 </main>
 
+<!-- ============ REVISAR EL CELULAR ============ -->
+<main id="igdiag" class="screen" hidden>
+  <section class="band">
+    <h1 class="h1s">Revisar el celular</h1>
+    <p class="lead">La app prueba la cámara, los sensores, el GPS, el espacio y el navegador. Si algo falta, te dice qué activar. Cuando te pida permiso, toca <b>Permitir</b>.</p>
+    <p class="dgestado" id="dgEstado" role="status" aria-live="polite">Revisando…</p>
+    <ul class="dglista" id="dgLista"></ul>
+    <div class="cta">
+      <button class="btn primary" id="dgSeguir">Continuar</button>
+      <button class="btn ghost" id="dgOtra">Revisar de nuevo</button>
+      <button class="btn ghost" id="dgInforme">Mandar informe por WhatsApp</button>
+    </div>
+  </section>
+</main>
+
 <!-- ============ ENVIAR ============ -->
 <main id="enviar" class="screen" hidden>
   <section class="band">
@@ -387,6 +406,7 @@
 
 <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
 <script src="app.js"></script>
+<script src="diag.js"></script>
 <script src="iglesia.js"></script>
 </body>
 </html>
