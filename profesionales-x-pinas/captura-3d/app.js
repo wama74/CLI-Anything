@@ -926,6 +926,10 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso=e; if(!instalada) caja.hidden=false; });
   addEventListener('appinstalled', () => { caja.hidden=true; toast('Listo: Captura 3D quedó instalada con su ícono.'); });
   if(!instalada && IOS){ caja.hidden=false; btn.textContent='Cómo'; txt.textContent='En Safari toca Compartir ⬆️ y luego "Agregar a pantalla de inicio".'; }
+  // Opción 2 (solo Android y si no se abrió desde la app ya instalada)
+  const dentroApk = document.referrer.startsWith('android-app://org.profesionalesxpinas');
+  if(/Android/i.test(navigator.userAgent) && !dentroApk && !instalada) $('#apkBox').hidden = false;
+  $('#apkBtn')?.addEventListener('click', () => setTimeout(() => toast('Abre el archivo descargado (barra de notificaciones › Captura3D.apk) y toca Instalar.'), 800));
   btn?.addEventListener('click', async () => {
     if(aviso){ aviso.prompt(); const r = await aviso.userChoice; aviso=null; if(r.outcome==='accepted') caja.hidden=true; return; }
     toast(IOS ? 'Toca Compartir ⬆️ abajo y elige "Agregar a pantalla de inicio".' : 'En Chrome: menú ⋮ arriba a la derecha › "Instalar app" o "Agregar a pantalla principal".');

@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+// App de Android de Captura 3D (Profesionales X Piñas): abre la web app a pantalla completa con Chrome (Trusted Web Activity).
+def url = 'https://cap3dwm.arqwama.com/'
+android {
+    namespace 'org.profesionalesxpinas.captura3d'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'org.profesionalesxpinas.captura3d'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        manifestPlaceholders = [url: url, host: 'cap3dwm.arqwama.com']
+        resValue 'string', 'app_name', 'Captura 3D'
+    }
+    signingConfigs {
+        release {
+            // La firma se guarda fuera del repo (ver README). Rutas y claves por variables de entorno.
+            storeFile file(System.getenv('PXP_KEYSTORE') ?: 'no-existe.jks')
+            storePassword System.getenv('PXP_KS_PASS') ?: ''
+            keyAlias 'captura3d'
+            keyPassword System.getenv('PXP_KS_PASS') ?: ''
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    lint { checkReleaseBuilds false; abortOnError false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }

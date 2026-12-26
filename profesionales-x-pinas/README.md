@@ -28,3 +28,9 @@ Al tocar **Empezar** se elige:
 
 - **Regeneración urbana**: plan por estaciones de la calle Sucre (lo de arriba).
 - **Iglesia**: 60 tomas guiadas del paquete de Blender en `captura-3d/iglesia/` (`iglesia.js`). Calibración en la puerta principal, imagen de Blender encima de la cámara con % de encaje y auto-captura, fotos extra de detalle y exportación `capturas_iglesia_retorno.zip` según `iglesia/CONTRATO_RETORNO_BLENDER.md`. Las fotos se suben a `capturas/iglesia/`.
+
+## App para Android (.apk)
+
+`android/` es un proyecto Android (Trusted Web Activity con `androidbrowserhelper`) que abre https://cap3dwm.arqwama.com/ a pantalla completa con Chrome. El .apk compilado se publica como `captura-3d/captura3d.apk` y la página lo ofrece como "Opción 2". Para que se abra sin barra de dirección, el servidor debe servir `captura-3d/.well-known/assetlinks.json` (huella SHA-256 de la firma).
+
+La firma no está en el repo. Para compilar: `PXP_KEYSTORE=<ruta .jks> PXP_KS_PASS=<clave> gradle assembleRelease` con el SDK de Android en `local.properties`.

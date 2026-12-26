@@ -1,6 +1,6 @@
 /* Captura 3D · trabajo sin internet.
    Guarda la app en el celular. Con señal usa la versión más reciente; sin señal (o muy débil) abre la copia guardada. */
-const V = 'captura3d-v14';
+const V = 'captura3d-v15';
 const PACK = 'captura3d-iglesia-v1';   // imágenes de Blender de la iglesia (las guarda la app al abrir el proyecto)
 const SHELL = ['./', 'index.html', 'app.js', 'app.css', 'iglesia.js', 'diag.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'requisitos-captura.md'];
 
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if(req.method !== 'GET') return;
   const u = new URL(req.url);
-  if(u.pathname.endsWith('subir.php') || u.pathname.includes('/capturas/')) return;
+  if(u.pathname.endsWith('subir.php') || u.pathname.endsWith('.apk') || u.pathname.includes('/capturas/')) return;
   if(u.origin === location.origin && u.pathname.includes('/iglesia/') && !u.pathname.endsWith('manifest.json')){
     // Imágenes de Blender: no cambian, primero la copia guardada (así no espera a una señal débil)
     e.respondWith(caches.match(req, {ignoreSearch:true}).then(m => m || fetch(req).then(res => { if(res.ok){ const c = res.clone(); caches.open(PACK).then(ca => ca.put(req, c)); } return res; })));
