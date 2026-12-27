@@ -31,6 +31,6 @@ Al tocar **Empezar** se elige:
 
 ## App para Android (.apk)
 
-`android/` es un proyecto Android (Trusted Web Activity con `androidbrowserhelper`) que abre https://cap3dwm.arqwama.com/ a pantalla completa con Chrome. El .apk compilado se publica como `captura-3d/captura3d.apk` y la página lo ofrece como "Opción 2". Para que se abra sin barra de dirección, el servidor debe servir `captura-3d/.well-known/assetlinks.json` (huella SHA-256 de la firma).
+`android/` es una app Android con todo incluido: la web app (`captura-3d/`) y las imágenes de Blender se copian dentro del .apk y se abren con un WebView desde `https://appassets.androidplatform.net/assets/www/` (sin internet). La app pide cámara y ubicación, gira sola aunque la rotación esté bloqueada, mantiene la pantalla encendida, guarda los ZIP en Descargas/Captura3D y sube las fotos a `https://cap3dwm.arqwama.com/subir.php` (el `.htaccess` del servidor permite ese origen). La clave de subida se escribe dentro de la app.
 
-La firma no está en el repo. Para compilar: `PXP_KEYSTORE=<ruta .jks> PXP_KS_PASS=<clave> gradle assembleRelease` con el SDK de Android en `local.properties`.
+El .apk compilado se publica como `captura-3d/captura3d.apk` y la página lo ofrece como "Opción 2". La firma no está en el repo. Para compilar: `PXP_KEYSTORE=<ruta .jks> PXP_KS_PASS=<clave> gradle assembleRelease` con el SDK de Android en `local.properties`.

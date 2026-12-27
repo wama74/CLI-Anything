@@ -12,6 +12,9 @@ const qs = new URLSearchParams(location.search);
 // Los parámetros del enlace se recuerdan, para que al abrir desde el ícono (sin el enlace) siga funcionando.
 for(const k of ['clave','drive','calle']){ const v=qs.get(k); if(v) try{ localStorage.setItem('pxp-cfg-'+k, v); }catch(_){} }
 const recordado = k => qs.get(k) || localStorage.getItem('pxp-cfg-'+k) || '';
+// Dentro de la app de Android (todo incluido) la web se sirve desde el propio celular: las fotos se suben al servidor de siempre.
+const APP = !!window.AndroidPXP;
+const SERVIDOR = APP ? 'https://cap3dwm.arqwama.com/' : '';
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const CFG = {
   calle: recordado('calle') || 'Calle Sucre',
@@ -783,7 +786,7 @@ async function subir(){
       fd.append('meta', JSON.stringify(meta)); fd.append('foto', blob, meta.archivo);
       fd.append('recorrido', JSON.stringify({...infoRecorrido(), observaciones:notasGuardadas()}));
       const ctl = new AbortController(), to = setTimeout(()=>ctl.abort(), 60000);   // señal débil: no quedarse colgado
-      const res = await fetch('subir.php', {method:'POST', body:fd, signal:ctl.signal}).finally(()=>clearTimeout(to));
+      const res = await fetch(SERVIDOR+'subir.php', {method:'POST', body:fd, signal:ctl.signal}).finally(()=>clearTimeout(to));
       if(!res.ok) throw new Error('HTTP '+res.status);
       subidos.add(id); localStorage.setItem('pxp-subidos', JSON.stringify([...subidos]));
       errSub=0; estadoSubida(); pintarRed();
@@ -883,8 +886,7 @@ $('#lotes').addEventListener('click', async e => {
     if(s && navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:f.name}); marcar(i); }
     else {
       if(s) toast('Este navegador no permite compartir el archivo. Se descargará.');
-      const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+      await descargar(f, f.name);
       marcar(i);
     }
   }catch(err){ if(err && err.name!=='AbortError') toast('No se pudo preparar el lote. Intenta de nuevo.'); }
@@ -923,12 +925,13 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch
   const caja=$('#instalar'), btn=$('#instBtn'), txt=$('#instTxt');
   const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   let aviso=null;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso=e; if(!instalada) caja.hidden=false; });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso=e; if(!instalada && !APP) caja.hidden=false; });
   addEventListener('appinstalled', () => { caja.hidden=true; toast('Listo: Captura 3D quedó instalada con su ícono.'); });
   if(!instalada && IOS){ caja.hidden=false; btn.textContent='Cómo'; txt.textContent='En Safari toca Compartir ⬆️ y luego "Agregar a pantalla de inicio".'; }
   // Opción 2 (solo Android y si no se abrió desde la app ya instalada)
   const dentroApk = document.referrer.startsWith('android-app://org.profesionalesxpinas');
-  if(/Android/i.test(navigator.userAgent) && !dentroApk && !instalada) $('#apkBox').hidden = false;
+  if(APP){ caja.hidden = true; }
+  else if(/Android/i.test(navigator.userAgent) && !dentroApk && !instalada) $('#apkBox').hidden = false;
   $('#apkBtn')?.addEventListener('click', () => setTimeout(() => toast('Abre el archivo descargado (barra de notificaciones › Captura3D.apk) y toca Instalar.'), 800));
   btn?.addEventListener('click', async () => {
     if(aviso){ aviso.prompt(); const r = await aviso.userChoice; aviso=null; if(r.outcome==='accepted') caja.hidden=true; return; }
@@ -937,8 +940,31 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch
 }
 { const w=$('#soloWifi'); if(w){ w.checked=soloWifi(); w.addEventListener('change',()=>{ localStorage.setItem('pxp-solowifi', w.checked?'1':'0'); subir(); }); } }
 // Lo que comparten los dos proyectos (lo usa iglesia.js)
+// Guardar un archivo: en el navegador se descarga; en la app de Android va a la carpeta Descargas, por partes.
+async function descargar(blob, nombre){
+  if(APP){
+    const id = window.AndroidPXP.guardarInicio(nombre), paso = 512*1024;
+    for(let i=0;i<blob.size;i+=paso){
+      const b = new Uint8Array(await blob.slice(i, i+paso).arrayBuffer());
+      let s=''; for(let k=0;k<b.length;k+=0x8000) s += String.fromCharCode.apply(null, b.subarray(k, k+0x8000));
+      if(!window.AndroidPXP.guardarParte(id, btoa(s))) throw new Error('No se pudo guardar');
+    }
+    const ruta = window.AndroidPXP.guardarFin(id);
+    toast('Guardado en Descargas: ' + (ruta || nombre)); return;
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+// Clave para subir fotos (en la app no hay enlace con ?clave=)
+function ponerClave(v){ v=String(v||'').trim(); CFG.clave=v; try{ localStorage.setItem('pxp-cfg-clave', v); }catch(_){} }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-clave-ok]'); if(!b) return;
+  const inp = b.parentElement.querySelector('input'); ponerClave(inp.value); inp.value=''; pintarClaves(); toast(CFG.clave ? 'Clave guardada. Las fotos se subirán solas con Wi-Fi.' : 'Clave borrada.'); subir();
+});
+function pintarClaves(){ document.querySelectorAll('.clavebox').forEach(c => { c.querySelector('.claveest').textContent = CFG.clave ? '✓ Clave puesta: las fotos se suben solas.' : 'Sin clave: las fotos se guardan en el celular. Pide la clave a Walter.'; }); }
 window.PXP = {go, alIr, toast, decir, pantallaEncendida, req, zip, esc, pad, norm180, msgCaptura:msg, IOS, CFG,
-  db:()=>db, listo:null, hayRedParaSubir, etapa};
+  db:()=>db, listo:null, hayRedParaSubir, etapa, APP, SERVIDOR, descargar, pintarClaves};
+pintarClaves();
 window.PXP.listo = Promise.all([openDB(), cargarPlan()]);
 window.PXP.listo.then(()=>{ pintarRed(); subir(); }).catch(e=>{
   const ios = IOS ? ' En iPhone: Ajustes › Safari › desactiva "Bloquear todas las cookies" y no uses navegación privada.' : '';

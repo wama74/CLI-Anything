@@ -13,3 +13,11 @@
 </IfModule>
 AddType application/vnd.android.package-archive .apk
 AddType application/json .json
+
+# La app de Android (todo incluido) sube las fotos desde su propio origen
+<IfModule mod_headers.c>
+  <Files "subir.php">
+    Header always set Access-Control-Allow-Origin "https://appassets.androidplatform.net"
+    Header always set Vary "Origin"
+  </Files>
+</IfModule>

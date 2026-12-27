@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
-// App de Android de Captura 3D (Profesionales X Piñas): abre la web app a pantalla completa con Chrome (Trusted Web Activity).
-def url = 'https://cap3dwm.arqwama.com/'
+// App de Android de Captura 3D (Profesionales X Piñas), con todo incluido:
+// la web app y las imágenes de Blender van dentro del .apk y se abren sin internet.
 android {
     namespace 'org.profesionalesxpinas.captura3d'
     compileSdk 34
@@ -8,14 +8,13 @@ android {
         applicationId 'org.profesionalesxpinas.captura3d'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
-        manifestPlaceholders = [url: url, host: 'cap3dwm.arqwama.com']
+        versionCode 2
+        versionName '2.0'
         resValue 'string', 'app_name', 'Captura 3D'
     }
     signingConfigs {
         release {
-            // La firma se guarda fuera del repo (ver README). Rutas y claves por variables de entorno.
+            // La firma se guarda fuera del repo (ver README). Ruta y clave por variables de entorno.
             storeFile file(System.getenv('PXP_KEYSTORE') ?: 'no-existe.jks')
             storePassword System.getenv('PXP_KS_PASS') ?: ''
             keyAlias 'captura3d'
@@ -23,7 +22,16 @@ android {
         }
     }
     buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    sourceSets { main { assets.srcDirs += "$buildDir/www-assets" } }
     lint { checkReleaseBuilds false; abortOnError false }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
-dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
+// Copia la web app (../../captura-3d) dentro del .apk, sin los archivos del servidor.
+tasks.register('copiarWeb', Copy) {
+    from('../../captura-3d') {
+        exclude '*.apk', 'subir.php', 'capturas/**', '.htaccess', '.well-known/**', 'iglesia/*.md'
+    }
+    into "$buildDir/www-assets/www"
+}
+preBuild.dependsOn copiarWeb
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }

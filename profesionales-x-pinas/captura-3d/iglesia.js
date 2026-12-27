@@ -613,9 +613,7 @@ async function exportar(){
     files.push({name:'capture_index.json', data:enc.encode(JSON.stringify(idx, null, 2))});
     files.push({name:'spatial_vectors.jsonl', data:enc.encode(vectors.map(v=>JSON.stringify(v)).join('\n')+'\n')});
     for(const a of archivos) files.push({name:a.file, data:new Uint8Array(await a.r.blob.arrayBuffer())});
-    const z = P.zip(files), url = URL.createObjectURL(z), l = document.createElement('a');
-    l.href = url; l.download = 'capturas_iglesia_retorno.zip'; document.body.appendChild(l); l.click(); l.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    await P.descargar(P.zip(files), 'capturas_iglesia_retorno.zip');
     P.toast(`ZIP listo: ${archivos.length} fotos.`);
   }catch(e){ P.toast('No se pudo armar el ZIP: '+e.message); }
   finally{ b.disabled = false; b.textContent = t0; }
@@ -639,7 +637,7 @@ async function subirIglesia(){
       fd.append('meta', JSON.stringify(meta)); fd.append('foto', blob, nombre);
       fd.append('recorrido', JSON.stringify(idx));                 // en el servidor queda como recorrido.json (= capture_index.json)
       const ctl = new AbortController(), to = setTimeout(()=>ctl.abort(), 60000);
-      const res = await fetch('subir.php', {method:'POST', body:fd, signal:ctl.signal}).finally(()=>clearTimeout(to));
+      const res = await fetch(P.SERVIDOR+'subir.php', {method:'POST', body:fd, signal:ctl.signal}).finally(()=>clearTimeout(to));
       if(!res.ok) throw new Error('HTTP '+res.status);
       subidos.add(a.r.id); localStorage.setItem('pxp-ig-subidos', JSON.stringify([...subidos]));
     }

@@ -63,7 +63,8 @@ async function revisar(conCamara=true){
   // 1. Navegador
   const enApp = /; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger/i.test(UA);
   const chrome = UA.match(/Chrome\/(\d+)/), ver = chrome ? +chrome[1] : null;
-  if(enApp) add(fila('nav','mal','Navegador','Abierta dentro de otra app (no en Chrome/Safari).', AYUDA.navegadorApp));
+  if(P.APP) add(fila('nav','ok','Navegador','App Captura 3D para Android (todo incluido).',''));
+  else if(enApp) add(fila('nav','mal','Navegador','Abierta dentro de otra app (no en Chrome/Safari).', AYUDA.navegadorApp));
   else if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) add(fila('nav','mal','Navegador','Este navegador no permite usar la cámara desde la web.', AYUDA.navegadorViejo));
   else {
     // Navegador recomendado: Android → Google Chrome; iPhone → Safari
@@ -104,7 +105,8 @@ async function revisar(conCamara=true){
   // 4. Imágenes de Blender guardadas
   try{
     const c = await caches.open('captura3d-iglesia-v1'), n = (await c.keys()).length;
-    add(n >= 181 ? fila('pack','ok','Imágenes de Blender','Guardadas: funciona sin internet.','') : fila('pack', navigator.onLine?'aviso':'mal','Imágenes de Blender',`${n} de 181 guardadas.`, AYUDA.paquete));
+    if(P.APP) add(fila('pack','ok','Imágenes de Blender','Incluidas en la app: funciona sin internet.',''));
+    else add(n >= 181 ? fila('pack','ok','Imágenes de Blender','Guardadas: funciona sin internet.','') : fila('pack', navigator.onLine?'aviso':'mal','Imágenes de Blender',`${n} de 181 guardadas.`, AYUDA.paquete));
   }catch(_){ add(fila('pack','aviso','Imágenes de Blender','No se pudo revisar.', AYUDA.paquete)); }
 
   // 5. Sensores de movimiento y brújula
