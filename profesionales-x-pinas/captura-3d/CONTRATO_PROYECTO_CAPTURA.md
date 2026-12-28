@@ -146,6 +146,9 @@ La doble exposición también se activa sola cuando el material es `gold_leaf` o
   - guarda en JPEG 0,95, sin filtros;
   - enfoca justo antes de disparar;
   - fija el **balance de blancos por zona** (exterior e interior).
+- **Luz natural primero**: si está oscuro, sube la exposición. Si sigue muy oscuro 3 s, **enciende sola la luz del celular**. Nunca lo hace en vitrales, rayos de sol, cielo ni translucidez (SSS). Queda marcado con `phone_torch_used` para que Blender no la tome como luz de la escena. Se puede prohibir con `global_capture_rules.allow_phone_torch: false`.
+- **Zoom automático**: iguala la focal de la cámara de Blender (`focal_length_35mm_eq`) con la del celular (principal ≈ 26 mm, configurable con `phone_main_focal_35mm`), hasta 4x. Si el celular permite bajar de 1x, también abre a gran angular. Queda en `zoom_factor`.
+- **Enfoque**: punto de enfoque al centro. Si la imagen sale borrosa con el celular quieto, reenfoca solo.
 - **Pregunta de adornos**: se hace una vez por grupo marcado. Si la respuesta es "Sí", empieza por las tomas de costado.
 
 Lo que depende del celular: el ISO, la velocidad de obturación, el balance fijo y la doble exposición solo funcionan si el celular los expone al navegador. Casi todos los Android con Chrome lo hacen; el iPhone no. Si no se puede, la toma se marca en el índice (`exposure_bracket.method = "unsupported"`) y el campo queda en `null`.
@@ -186,7 +189,7 @@ Mantiene todos los campos de la versión 1.0 y agrega:
       "capture_purpose": "pbr_ortho",
       "pair_group_id": "H02_17",
       "solar_eval": {"local_time_hhmm": "09:40", "sun_elevation_deg": 38.2, "sun_azimuth_deg": 101.5, "sky_condition": "interior_only", "lighting_suitability": "optimal"},
-      "camera_optical_telemetry": {"iso": 400, "shutter_speed_s": 0.02, "ev_bias": 0, "white_balance_kelvin": 4100, "sharpness_laplacian_score": 182.4, "motion_blur_detected": false, "highlight_clipping_pct": 1.2, "shadow_clipping_pct": 0.4, "gyro_stability_deg_s": 0.6},
+      "camera_optical_telemetry": {"iso": 400, "shutter_speed_s": 0.02, "ev_bias": 0, "white_balance_kelvin": 4100, "sharpness_laplacian_score": 182.4, "motion_blur_detected": false, "highlight_clipping_pct": 1.2, "shadow_clipping_pct": 0.4, "gyro_stability_deg_s": 0.6, "phone_torch_used": false, "zoom_factor": 1.62},
       "surface_and_effects_tags": {"material_family": "gold_leaf", "visible_paint_or_varnish_sheen": false, "visible_volumetric_sunbeams": false, "visible_water_caustics": false, "visible_sss_translucency": false, "visible_particles_or_incense": false, "seasonal_or_crowd_occlusion": false, "reference_scale_cm": 90}
     }
   }],

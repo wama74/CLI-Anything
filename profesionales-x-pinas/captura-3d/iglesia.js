@@ -305,9 +305,31 @@ async function encenderCamara(lente){
     else aviso = 'x';
     if(aviso) aviso = 'Este celular no deja usar 0.5x desde la web. Usa 1x y aléjate unos pasos hasta que encaje.';
   }
+  if(!aviso && lente==='1'){ await zoomAuto(); if(C.zoom !== 1) aviso = `Zoom automático ${C.zoom}x para igualar la imagen de Blender.`; }
   $('#igLenteAviso').textContent = aviso;
   document.querySelectorAll('#igLentes button').forEach(b => b.classList.toggle('on', b.dataset.lente===lente));
   return true;
+}
+// Zoom automático: iguala el campo de visión de la cámara de Blender (focal equivalente) con la cámara principal (~26 mm)
+async function zoomAuto(){
+  C.zoom = 1;
+  const s = C.s; if(!s || C.extra) return;
+  const focal = s.optics?.focal_length_35mm_eq, base = M.global_capture_rules?.phone_main_focal_35mm || 26;
+  const cap = C.track?.getCapabilities?.() || {};
+  if(!focal || !cap.zoom || Math.abs(focal/base - 1) < 0.08) return;
+  // Más cerrado que la principal: acerca (hasta 4x). Más abierto: aleja si el celular permite bajar de 1x (gran angular).
+  const z = clamp(+(focal/base).toFixed(2), cap.zoom.min, Math.min(cap.zoom.max, 4));
+  if(Math.abs(z - 1) < 0.05) return;
+  try{ await esperar(C.track.applyConstraints({advanced:[{zoom:z}]}), 2000); C.zoom = z; }catch(_){}
+}
+// Enfoque al centro de la toma: punto de interés en el centro y reenfoque si la imagen sale borrosa estando quieto
+async function reenfocar(){
+  const cap = C.cap || {}; if(!C.track) return;
+  const adv = {};
+  if(cap.pointsOfInterest !== undefined || 'pointsOfInterest' in (C.track.getSettings?.()||{})) adv.pointsOfInterest = [{x:0.5, y:0.5}];
+  if(cap.focusMode?.includes('single-shot')) adv.focusMode = 'single-shot';
+  if(!Object.keys(adv).length) return;
+  try{ await esperar(C.track.applyConstraints({advanced:[adv]}), 1500); await dormir(500); if(cap.focusMode?.includes('continuous')) await C.track.applyConstraints({advanced:[{focusMode:'continuous'}]}); }catch(_){}
 }
 // Enfoque, exposición y balance de blancos automáticos y continuos (donde el celular lo permite: casi todos los Android con Chrome)
 async function ajustarImagen(){
@@ -316,7 +338,7 @@ async function ajustarImagen(){
   if(cap.exposureMode?.includes('continuous')) adv.exposureMode = 'continuous';
   if(cap.whiteBalanceMode?.includes('continuous')) adv.whiteBalanceMode = 'continuous';
   if(cap.torch) adv.torch = false;
-  C.expo = cap.exposureCompensation || null; C.expoVal = 0; C.cap = cap;
+  C.expo = cap.exposureCompensation || null; C.expoVal = 0; C.cap = cap; C.torch = false; C.oscuroDesde = 0;
   // Balance de blancos fijo por zona (exterior / interior): todas las fotos de la zona con el mismo color para Blender
   const wbZona = C.s && !C.extra ? leerLS('wb', {})[C.s.zone] : null;
   if(wbZona && cap.whiteBalanceMode?.includes('manual') && cap.colorTemperature){ adv.whiteBalanceMode = 'manual'; adv.colorTemperature = clamp(wbZona, cap.colorTemperature.min, cap.colorTemperature.max); }
@@ -340,9 +362,10 @@ function medirLuz(g){
   const ahora = performance.now();
   if(C.expo && estado!=='buena' && ahora-ultimoAjusteLuz > 900){
     ultimoAjusteLuz = ahora;
-    const paso = C.expo.step || 0.33, nuevo = clamp(C.expoVal + (estado==='poca' ? paso*2 : -paso*2), Math.max(C.expo.min,-2), Math.min(C.expo.max,2));
+    const paso = C.expo.step || 0.33, nuevo = clamp(C.expoVal + (estado==='poca' ? paso*2 : -paso*2), Math.max(C.expo.min,-2), C.expo.max);
     if(nuevo !== C.expoVal){ C.expoVal = nuevo; C.track?.applyConstraints({advanced:[{exposureCompensation:nuevo}]}).catch(()=>{}); }
   }
+  linterna(estado, ahora);
   return estado;
 }
 const FALLAS = {
@@ -364,6 +387,19 @@ function mostrarFalla(e){
   $('#igFallaTxt').textContent = window.PXP.diag?.AYUDA?.[k] || '';
   $('#igFalla').hidden = false; $('#igcam').classList.add('falla');
   $('#igPill').textContent = tit;
+}
+// Luz natural primero: la app sube la exposición. Solo si sigue muy oscuro 3 s (y la toma no es de luz natural:
+// vitrales, rayos de sol o cielo) enciende la luz del celular. Queda marcado para que Blender no la use como iluminación.
+const SOLO_NATURAL = ['stained_glass_dual','atmosphere_godrays','sky_clouds','sss_translucency'];
+function linterna(estado, ahora){
+  if(!C.cap?.torch || C.torch) return;
+  const pr = C.seq ? C.seq.pasos[C.seq.k].proposito : (C.s ? propositoDe(C.s) : null);
+  if(estado !== 'poca' || SOLO_NATURAL.includes(pr) || M?.global_capture_rules?.allow_phone_torch === false){ C.oscuroDesde = 0; return; }
+  if(C.expo && C.expoVal < C.expo.max - 0.01) { C.oscuroDesde = 0; return; }   // primero agotar la exposición
+  if(!C.oscuroDesde){ C.oscuroDesde = ahora; return; }
+  if(ahora - C.oscuroDesde < 3000) return;
+  C.torch = true;
+  C.track?.applyConstraints({advanced:[{torch:true}]}).then(() => { P.toast('💡 Muy oscuro: encendí la luz del celular.'); P.decir('Está muy oscuro. Encendí la luz del celular.', true); }).catch(() => { C.torch = false; });
 }
 function ocultarFalla(){ const f=$('#igFalla'); if(f) f.hidden = true; $('#igcam').classList.remove('falla'); }
 function apagarCamara(soltar=true){
@@ -618,6 +654,7 @@ function bucle(t){
   const min = s.guidance.min_alignment_score_pct, nivel = roll!=null && Math.abs(roll) <= R.roll_tolerance_deg;
   const nitida = (C.nitidez ?? 99) >= 16 && (C.lap ?? 999) >= minLap(), luzOk = C.luz !== 'poca', quieto = giro==null || giro <= maxGiro();
   C.metr.sharpness = C.lap!=null ? r1(C.lap) : null; C.metr.gyro = giro!=null ? r1(giro) : null;
+  if((C.lap ?? 999) < minLap() && (giro==null || giro <= maxGiro()) && t - (C.ultReenfoque||0) > 2500){ C.ultReenfoque = t; reenfocar(); }
   const ok = total >= min && nivel && nitida && luzOk && quieto;
   $('#igPct').textContent = Math.round(total)+'%';
   $('#igRingFg').style.strokeDashoffset = 264*(1-clamp(total/100,0,1));
@@ -721,7 +758,8 @@ function telemetria(ev){
   return {iso: st.iso ?? null, shutter_speed_s: st.exposureTime ? +(st.exposureTime/10000).toFixed(5) : null, ev_bias: ev ?? C.expoVal ?? 0,
     white_balance_kelvin: st.colorTemperature ?? C.ajustes?.balance_fijo_k ?? null, sharpness_laplacian_score: C.lap!=null ? r1(C.lap) : null,
     motion_blur_detected: (C.lap ?? 999) < minLap() || (giro ?? 0) > maxGiro(), highlight_clipping_pct: rc.altas!=null ? r1(rc.altas) : null,
-    shadow_clipping_pct: rc.bajas!=null ? r1(rc.bajas) : null, gyro_stability_deg_s: giro!=null ? r1(giro) : null};
+    shadow_clipping_pct: rc.bajas!=null ? r1(rc.bajas) : null, gyro_stability_deg_s: giro!=null ? r1(giro) : null,
+    phone_torch_used: !!C.torch, zoom_factor: C.zoom || 1};
 }
 async function enfocarUnaVez(){
   if(!C.cap?.focusMode?.includes('single-shot')) return;
