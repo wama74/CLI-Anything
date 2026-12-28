@@ -10,12 +10,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Captura 3D">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="manifest" href="manifest.webmanifest?v=17">
+<link rel="manifest" href="manifest.webmanifest?v=18">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=17">
+<link rel="stylesheet" href="app.css?v=18">
 </head>
 <body>
 
@@ -253,10 +253,16 @@
         <svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="#5a5a58"/><rect width="120" height="16" fill="#d9d3c7"/><rect y="54" width="120" height="16" fill="#d9d3c7"/><rect y="16" width="120" height="6" fill="#c4bfb4"/><rect y="48" width="120" height="6" fill="#c4bfb4"/><line x1="8" y1="35" x2="112" y2="35" stroke="#eee" stroke-width="2" stroke-dasharray="8 6"/><g fill="#d7191f"><circle cx="20" cy="51" r="3"/><circle cx="40" cy="51" r="3"/><circle cx="60" cy="51" r="3"/><circle cx="80" cy="51" r="3"/><circle cx="100" cy="51" r="3"/></g></svg>
         <b>Regeneración urbana</b><span>Calle Sucre: aceras, fachadas, letreros y materiales.</span>
       </button>
-      <button class="proy" data-go="iglesia">
+      <button class="proy" data-proy="iglesia">
         <svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="#dfe9f3"/><rect x="18" y="30" width="70" height="34" fill="#f4f1ea"/><path d="M40 30l13-14 13 14z" fill="#e3dccd"/><rect x="88" y="10" width="14" height="54" fill="#f4f1ea"/><path d="M95 2v8M92 5h6" stroke="#333" stroke-width="1.5"/><rect x="48" y="46" width="10" height="18" fill="#6f5d4b"/><rect x="0" y="64" width="120" height="6" fill="#9a958c"/><circle cx="53" cy="38" r="4" fill="#d7191f"/></svg>
         <b>Iglesia</b><span>60 tomas guiadas con la imagen de Blender encima: exterior e interior.</span>
       </button>
+      <div id="proysExtra" class="proysextra"></div>
+    </div>
+    <div class="cargarzip">
+      <label class="btn ghost" for="zipProyecto">+ Cargar proyecto (.zip)</label>
+      <input type="file" id="zipProyecto" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+      <p class="small" id="zipEstado">¿Te mandaron un proyecto nuevo? Descarga el ZIP y cárgalo aquí una sola vez.</p>
     </div>
   </section>
 </main>
@@ -264,7 +270,7 @@
 <!-- ============ IGLESIA ============ -->
 <main id="iglesia" class="screen" hidden>
   <section class="band">
-    <div class="ighead"><h1 class="h1s">Iglesia · 60 tomas</h1><span class="igheadbtns"><button class="btn ghost" id="igDiagBtn">Revisar el celular</button><button class="btn ghost" data-go="proyecto">← Proyectos</button></span></div>
+    <div class="ighead"><h1 class="h1s" id="igTitulo">Iglesia · 60 tomas</h1><span class="igheadbtns"><button class="btn ghost" id="igDiagBtn">Revisar el celular</button><button class="btn ghost" data-go="proyecto">← Proyectos</button></span></div>
     <p class="lead">Sigue la siguiente toma. Párate en el punto del plano, encaja la imagen de Blender con la iglesia real y la foto se toma sola.</p>
     <div class="total"><div class="bar"><i id="igBar"></i></div><span id="igTot">0 de 60</span></div>
     <p class="small" id="igPack" role="status" aria-live="polite"></p>
@@ -274,6 +280,10 @@
       <button class="btn ghost" id="igCalBtn">Calibrar aquí</button>
     </div>
 
+    <div class="igoclu" id="igOclu" hidden role="dialog" aria-live="polite">
+      <p><b id="igOcluTxt">¿Hay adornos temporales, árboles o escaleras tapando el altar?</b></p>
+      <div class="igacts"><button class="btn big" id="igOcluNo">No, está despejado</button><button class="btn ghost" id="igOcluSi">Sí, hay adornos</button></div>
+    </div>
     <div class="sig igsig" id="igSig">
       <p class="sigpaso" id="igSigPaso">Toma 1 de 60</p>
       <div class="igsigcuerpo">
@@ -282,6 +292,7 @@
           <h2 id="igSigTit">Cargando…</h2>
           <p id="igSigTxt"></p>
           <p class="igdonde" id="igSigDonde"></p>
+          <p class="igdonde" id="igSigLuz"></p>
         </div>
       </div>
       <figure class="igplano" id="igPlano" aria-label="Plano de la iglesia con el punto de la toma"></figure>
@@ -293,7 +304,7 @@
     </div>
 
     <details class="todo">
-      <summary>Ver las 60 tomas</summary>
+      <summary id="igGridSum">Ver las 60 tomas</summary>
       <ul class="iggrid" id="igGrid"></ul>
     </details>
 
@@ -329,6 +340,7 @@
     <img id="igOverlay" alt="">
     <div class="ighoriz" id="igHoriz" aria-hidden="true"><i></i></div>
     <p class="igpill" id="igPill" role="status" aria-live="polite">Preparando cámara…</p>
+    <div class="igsem" id="igSem" role="status" aria-live="polite"></div>
     <div class="igchips"><span id="igLuz">Luz: –</span><span id="igBrujula">Brújula: –</span><span id="igAngulo">Ángulo: –</span><span id="igHorizonte">Horizonte: –</span></div>
     <div class="flash" id="igFlash"></div>
     <div class="igfalla" id="igFalla" hidden role="alert">
@@ -368,6 +380,10 @@
       <label class="iglbl" for="igNear">Toma más cercana</label>
       <select id="igNear"></select>
       <input id="igNota" placeholder="Nota (opcional)">
+    </div>
+    <div class="igfx" id="igFx" hidden>
+      <label><input type="checkbox" id="igFxRayos"> Se ven rayos de luz</label>
+      <label><input type="checkbox" id="igFxIncienso"> Hay velas encendidas o incienso</label>
     </div>
     <div class="igrevbtns"><button class="btn ghost light" id="igRepetir">Repetir</button><button class="btn big" id="igUsar">Usar y seguir</button></div>
   </div>
@@ -417,8 +433,9 @@
 </main>
 
 <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
-<script src="app.js?v=17"></script>
-<script src="diag.js?v=17"></script>
-<script src="iglesia.js?v=17"></script>
+<script src="app.js?v=18"></script>
+<script src="diag.js?v=18"></script>
+<script src="proyectos.js?v=18"></script>
+<script src="iglesia.js?v=18"></script>
 </body>
 </html>

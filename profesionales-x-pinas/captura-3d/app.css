@@ -329,3 +329,21 @@ input,textarea{display:block;width:100%;font-family:inherit;font-size:16px;line-
 .instalar div{flex:1;display:grid;gap:2px}.instalar span{color:var(--mute);font-size:14px}
 .instalar .btn{flex:none}
 .clavebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.clavebox p{flex:1 1 100%;margin:0}.clavebox input{flex:1;min-width:160px;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:8px 12px;font-size:16px}
+
+/* Proyectos cargados desde ZIP */
+.proysextra{display:contents}
+.proywrap{position:relative;display:flex;flex-direction:column}
+.proywrap .proy{flex:1}
+.proyx{margin-top:6px;font-size:13px;min-height:36px}
+.cargarzip{margin-top:18px;padding:14px;border:1.5px dashed var(--line);border-radius:12px;text-align:center}
+.cargarzip .btn{display:inline-flex;cursor:pointer}
+.small.err{color:#d7191f;font-weight:700}
+/* Semáforo de luz en la cámara */
+.igsem{position:absolute;left:50%;top:48px;transform:translateX(-50%);max-width:90%;padding:7px 14px;border-radius:999px;font-weight:700;font-size:14px;background:#000a;color:#fff;z-index:6;text-align:center;pointer-events:none}
+.igsem:empty{display:none}
+.igsem.v{background:#1d8a4acc}.igsem.a{background:#c98a00e0}.igsem.r{background:#b3141ae0}
+/* Pregunta de adornos y efectos en revisión */
+.igoclu{background:#fff6e0;border:2px solid #c98a00;border-radius:14px;padding:16px;margin:14px 0}
+.igoclu p{margin:0 0 12px;font-size:17px}
+.igfx{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.igfx label{display:flex;gap:8px;align-items:center;font-size:15px}

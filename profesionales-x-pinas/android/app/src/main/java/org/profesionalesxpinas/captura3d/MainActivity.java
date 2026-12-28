@@ -37,6 +37,18 @@ import java.util.Map;
  * servidor de siempre (cap3dwm.arqwama.com/subir.php). La pantalla gira sola aunque la rotación esté bloqueada.
  */
 public class MainActivity extends Activity {
+    private static final int ELEGIR_ZIP = 77;
+    private android.webkit.ValueCallback<Uri[]> archivoCb;
+
+    @Override
+    protected void onActivityResult(int code, int res, Intent data) {
+        super.onActivityResult(code, res, data);
+        if (code != ELEGIR_ZIP || archivoCb == null) return;
+        Uri u = (res == RESULT_OK && data != null) ? data.getData() : null;
+        archivoCb.onReceiveValue(u != null ? new Uri[]{u} : null);
+        archivoCb = null;
+    }
+
     private static final String INICIO = "https://appassets.androidplatform.net/assets/www/index.html";
     private static final int PEDIR = 7;
     private WebView web;
@@ -87,6 +99,19 @@ public class MainActivity extends Activity {
                     if (tiene(Manifest.permission.CAMERA)) req.grant(req.getResources());
                     else { pendienteCam = req; pedir(new String[]{Manifest.permission.CAMERA}); }
                 });
+            }
+            // "+ Cargar proyecto (.zip)": abre el selector de archivos de Android (Descargas, WhatsApp, Drive...)
+            @Override
+            public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (archivoCb != null) archivoCb.onReceiveValue(null);
+                archivoCb = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"});
+                try { startActivityForResult(Intent.createChooser(i, "Elige el proyecto (.zip)"), ELEGIR_ZIP); }
+                catch (Exception e) { archivoCb = null; return false; }
+                return true;
             }
             @Override
             public void onGeolocationPermissionsShowPrompt(String origen, GeolocationPermissions.Callback cb) {

@@ -1,8 +1,8 @@
 /* Captura 3D · trabajo sin internet.
    Guarda la app en el celular. Con señal usa la versión más reciente; sin señal (o muy débil) abre la copia guardada. */
-const V = 'captura3d-v17';
+const V = 'captura3d-v18';
 const PACK = 'captura3d-iglesia-v1';   // imágenes de Blender de la iglesia (las guarda la app al abrir el proyecto)
-const SHELL = ['./', 'index.html', 'app.js?v=17', 'app.css?v=17', 'iglesia.js?v=17', 'diag.js?v=17', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest?v=17', 'requisitos-captura.md'];
+const SHELL = ['./', 'index.html', 'app.js?v=18', 'app.css?v=18', 'iglesia.js?v=18','proyectos.js?v=18', 'diag.js?v=18', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest?v=18', 'requisitos-captura.md'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

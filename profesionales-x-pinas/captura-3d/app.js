@@ -181,17 +181,18 @@ function abrirBase(nombre, version){
       const d=r.result;
       if(!d.objectStoreNames.contains('fotos')){ const s=d.createObjectStore('fotos',{keyPath:'id',autoIncrement:true}); s.createIndex('pasada','pasada'); }
       if(!d.objectStoreNames.contains('iglesia')){ const s=d.createObjectStore('iglesia',{keyPath:'id',autoIncrement:true}); s.createIndex('shot','shot_id'); }
+      if(!d.objectStoreNames.contains('packs')) d.createObjectStore('packs',{keyPath:'id'});
     };
     r.onblocked = () => toast('Cierra las otras pestañas de esta app y recarga.');
     r.onsuccess = () => { const d=r.result; d.onversionchange = () => d.close(); res(d); };
     r.onerror = () => rej(r.error);
   });
 }
-const completa = d => d.objectStoreNames.contains('fotos') && d.objectStoreNames.contains('iglesia');
+const completa = d => ['fotos','iglesia','packs'].every(n => d.objectStoreNames.contains(n));
 async function openDB(){
   const nombre = localStorage.getItem('pxp-db') || 'pxp-captura';
   let ultimo;
-  try{ const d = await abrirBase(nombre, 2); if(completa(d)) return db=d; d.close(); }catch(e){ ultimo=e; }
+  try{ const d = await abrirBase(nombre, 3); if(completa(d)) return db=d; d.close(); }catch(e){ ultimo=e; }
   try{
     const d = await abrirBase(nombre);
     if(completa(d)) return db=d;
@@ -199,7 +200,7 @@ async function openDB(){
     const d2 = await abrirBase(nombre, v); if(completa(d2)) return db=d2;
   }catch(e){ ultimo=e; }
   try{
-    const nuevo = 'pxp-captura-b'; const d = await abrirBase(nuevo, 1);
+    const nuevo = 'pxp-captura-b'; const d = await abrirBase(nuevo, 3);
     if(completa(d)){ localStorage.setItem('pxp-db', nuevo); return db=d; }
   }catch(e){ ultimo=e; }
   const err = new Error(ultimo?.name || 'IndexedDB'); err.detalle = ultimo; throw err;
